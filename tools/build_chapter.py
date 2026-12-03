@@ -228,7 +228,15 @@ def build(num):
             '  meta: ' + json.dumps(meta, ensure_ascii=False) + ',',
             '  quiz: ' + json.dumps(quiz.QUIZ, ensure_ascii=False) + ',',
             '  terms: ' + json.dumps(quiz.TERMS, ensure_ascii=False) + ',',
-            '  topics: ' + json.dumps(quiz.TOPICS, ensure_ascii=False) + ',', '};']
+            '  topics: ' + json.dumps(quiz.TOPICS, ensure_ascii=False) + ',']
+    match = getattr(quiz, 'MATCH', None)
+    if match:
+        for s in match:
+            if s.get('terms'): continue
+            left = [p[0] for p in s['pairs']]; right = [p[1] for p in s['pairs']]
+            assert len(set(left)) == len(left) and len(set(right)) == len(right), f'Matching set "{s["id"]}" has a repeated item'
+        data.append('  match: ' + json.dumps(match, ensure_ascii=False) + ',')
+    data.append('};')
     with open(os.path.join(ROOT, 'assets', f'{ch}-data.js'), 'w') as f: f.write('\n'.join(data) + '\n')
 
     sync_site(num, M)

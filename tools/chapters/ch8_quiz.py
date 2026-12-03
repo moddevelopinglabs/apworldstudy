@@ -51,7 +51,7 @@ mc(AM, "Which feature made colonial society more open than European society?", "
 mc(AM, "What triggered the American Revolution?", "New British taxes imposed without colonial consent", ["A British attempt to free enslaved people", "A peasant uprising against wealthy colonial landlords", "A French invasion of the thirteen colonies"], "No representation in Parliament.")
 mc(AM, "Which country gave the American revolutionaries major military help?", "France", ["Spain", "Russia", "Prussia"], "Britain's great rival.")
 mc(AM, "How did the revolution change voting in the new states?", "Property requirements were lowered for white men", ["Women gained the vote in every state", "Enslaved men gained the vote across the whole South", "Voting was limited to former army officers"], "More small farmers and artisans were elected.")
-mc(AM, "What happened to slavery after the American Revolution?", "It faded in the North but stayed in the South", ["It ended everywhere by the Constitution of 1787", "It ended in the South but grew in the North", "It ended after a slave revolt in Virginia"], "Where it counted for little versus much.")
+mc(AM, "What happened to slavery after the American Revolution?", "It faded in the North but stayed in the South", ["It ended everywhere under the new Constitution", "It ended in the South but grew in the North", "It ended after a slave revolt in Virginia"], "Where it counted for little versus much.")
 mc(AM, "Whose land was seized during the American Revolution?", "Loyalists who fled", ["Wealthy patriots", "Church leaders", "Small farmers"], "Otherwise property stayed the same.")
 mc(AM, "Which feature of the U.S. Constitution came from Enlightenment ideas?", "Checks and balances", ["A hereditary nobility", "An official state church", "A royal veto"], "Montesquieu's idea.")
 mc(AM, "Who later drew inspiration from the Declaration's \"right to revolution\"?", "Simón Bolívar and Ho Chi Minh", ["Napoleon and Louis XVI", "Robespierre and Edmund Burke", "Osei Bonsu and Tupac Amaru"], "One Latin American, one Vietnamese.")
@@ -82,7 +82,7 @@ typed(FW, "Which French playwright insisted that \"woman is born free and lives 
 mc(FW, "What did one petition call women?", "The Third Estate of the Third Estate", ["The First Estate of the Republic", "The mothers of the new nation", "The citizens of the old regime"], "Class plus gender.")
 mc(FW, "What did France's all-male legislature do to women's clubs in 1793?", "Banned them", ["Funded them", "Merged them", "Elected them"], "Politics was declared men's business.")
 mc(FW, "Which group did revolutionary France still deny political rights to?", "Women", ["Jews", "Protestants", "Commoners"], "The others gained rights or freedoms.")
-mc(FW, "What long-term effect did the French Revolution have on women's rights?", "It opened the question for open debate", ["It gave women the vote by 1800", "It closed the debate for a century", "It made women eligible for the army"], "Foundations of modern feminism.")
+mc(FW, "What long-term effect did the French Revolution have on women's rights?", "It opened the question for open debate", ["It gave French women the vote", "It closed the debate for good", "It made women eligible for the army"], "Foundations of modern feminism.")
 
 # --- Napoleon
 mc(NAP, "How did French revolutionary influence mainly spread, compared with American influence?", "Through military conquest", ["Through trade agreements", "Through missionary work", "Through student exchanges"], "Napoleon's armies.")
@@ -111,11 +111,9 @@ mc(HT, "What happened to Haiti's economy after independence?", "It became a land
 
 # --- Haiti's aftermath
 mc(HTE, "What did France force Haiti to pay in 1825?", "An independence debt", ["A war reparation to Spain", "A tax on coffee exports", "A fee to join the UN"], "Compensation for lost \"property.\"")
-mc(HTE, "When did Haiti finally pay off the loans for its independence debt?", "1947", ["1830", "1888", "2010"], "More than a century later.")
 mc(HTE, "What did \"Remember Haiti\" mean to white elites?", "A warning against uprisings from below", ["A call to free their own slaves before a revolt", "A slogan for trading with Haiti", "A reminder to honor Toussaint"], "Horror, not admiration.")
 mc(HTE, "How did the Haitian Revolution expand slavery elsewhere?", "Cuban sugar output grew to replace Haiti's", ["Haiti began buying slaves from Brazil", "Britain moved its plantations to Haiti", "France built new plantations in Haiti"], "Another Caribbean island.")
 mc(HTE, "Which U.S. land deal followed Napoleon's defeat in Haiti?", "The Louisiana Purchase", ["The Gadsden Purchase", "The Alaska Purchase", "The Oregon Treaty"], "Several slave states were carved from it.")
-mc(HTE, "When did most other Caribbean colonies win independence?", "In the twentieth century", ["In the 1790s, with Haiti", "In the 1820s, with Mexico", "In the 1860s, with Italy"], "Much later than the mainland.")
 
 # --- Latin America
 typed(LA, "What were native-born elites of European descent in Spanish America called?", "Creoles", ["Creole", "Criollos", "Criollo"], "Starts with C.")
@@ -136,28 +134,23 @@ mc(LAO, "How did women fare after Latin American independence?", "They stayed ex
 mc(LAO, "About how many women were executed in Colombia for disloyalty to the Crown?", "About forty-eight", ["About four", "About four hundred", "About four thousand"], "Dozens.")
 mc(LAO, "Why did the Spanish colonies not unite into one country?", "Distance, geography, and regional identities", ["A treaty banned unity under Spanish law", "Bolívar preferred many small, separate republics", "The United States forbade a union"], "Nothing like the compact thirteen colonies.")
 mc(LAO, "What did Bolívar mean when he wrote that revolutionaries had \"ploughed the sea\"?", "Their efforts had come to nothing", ["Their navy had defeated Spain", "Their trade had crossed the Atlantic", "Their farms had fed the nation"], "Plowing water leaves no furrow.")
-mc(LAO, "How did the Americas' fortunes reverse after independence?", "The United States grew richer than Latin America", ["Latin America grew richer than the United States", "Both regions became colonies of Britain", "Both regions abolished slavery by 1800"], "The former backwater pulled ahead.")
+mc(LAO, "How did the Americas' fortunes reverse after independence?", "The United States grew richer than Latin America", ["Latin America grew richer than the United States", "Both regions became colonies of Britain", "Both regions abolished slavery at once"], "The former backwater pulled ahead.")
 
 # --- Echoes
 mc(ECH, "How did losing its American colonies affect Britain?", "It turned British attention toward Asia", ["It ended Britain's interest in empire", "It made Britain an ally of France", "It caused Britain to abolish its navy"], "India and the Opium Wars.")
-mc(ECH, "In which year did revolts break out most widely across Europe?", "1848", ["1815", "1871", "1888"], "Also the year of Seneca Falls.")
 mc(ECH, "By 1914, what had most Western states granted?", "Universal male suffrage", ["Universal female suffrage", "An end to all monarchies", "Free university education"], "All adult men could vote.")
 typed(ECH, "What was the failed 1825 uprising of Russian army officers seeking a constitution called?", "Decembrist revolt", ["Decembrist", "Decembrists", "Decembrist uprising"], "Named for the month.")
 mc(ECH, "Which three movements grew out of the Atlantic revolutions?", "Abolition, nationalism, and feminism", ["Socialism, fascism, and imperialism", "Pietism, Methodism, and deism", "Mercantilism, feudalism, and absolutism"], "Against slavery, foreign rule, and male dominance.")
 
 # --- Abolition
-mc(ABO, "About when did slavery lose its legitimacy and largely end?", "1780 to 1890", ["1450 to 1550", "1600 to 1700", "1900 to 1950"], "A little more than a century.")
 mc(ABO, "Which religious group first spoke out strongly against slavery?", "Quakers", ["Jesuits", "Calvinists", "Anglicans"], "Later joined by Protestant evangelicals.")
 mc(ABO, "What economic argument made abolition easier to accept?", "Free-labor economies were thriving", ["Sugar prices had fallen to zero", "Enslaved labor had become illegal", "Factories needed enslaved workers"], "England and New England.")
 typed(ABO, "Which 1831 to 1832 revolt of about 60,000 enslaved people pushed Britain toward abolition?", "Great Jamaica Revolt", ["Jamaica Revolt", "Jamaican revolt", "Great Jamaican Revolt"], "An island in the British Caribbean.")
 mc(ABO, "Which tactic did British abolitionists use?", "Boycotts of slave-grown sugar", ["Armed raids on plantations", "Strikes in British factories", "Bombings of slave ships"], "Consumers refused a product.")
-mc(ABO, "When did Britain ban the slave trade within its empire?", "1807", ["1776", "1848", "1888"], "Early 1800s.")
-mc(ABO, "When did Britain emancipate enslaved people in its colonies?", "1834", ["1807", "1861", "1888"], "Shortly after the Jamaica revolt.")
 typed(ABO, "Where did the British navy free the captives it took from illegal slave ships?", "Freetown", ["Free Town", "Sierra Leone"], "A West African settlement with a telling name.")
 mc(ABO, "Which country was the last in the Americas to abolish slavery?", "Brazil", ["Cuba", "Peru", "Mexico"], "In 1888.")
 typed(ABO, "Which West African king asked why the British now thought bad what they once thought good?", "Osei Bonsu", ["Bonsu"], "King of Asante.")
 mc(ABO, "Where did slavery end only through a long civil war?", "The United States", ["Brazil and Cuba", "The British Caribbean", "The Russian Empire"], "1861 to 1865.")
-mc(ABO, "When did Russia's tsar free the serfs?", "1861", ["1825", "1848", "1905"], "The same year the U.S. Civil War began.")
 mc(ABO, "How did Russia's end of serfdom differ from Britain's end of slavery?", "It came by decree, not public pressure", ["It came by a slave revolt, not by legislation", "It came by war, not negotiation", "It came by treaty, not decree"], "From above.")
 
 # --- After emancipation
@@ -167,15 +160,13 @@ mc(AFT, "Who replaced freed slaves on many plantations?", "Indentured workers fr
 mc(AFT, "What did emancipation usually mean for former slaves?", "\"Nothing but freedom\"", ["Free land and equal votes", "Full pay for past labor", "Return passage to Africa"], "No land, little power.")
 mc(AFT, "What burden did Russia's freed serfs face?", "Redemption payments for their land", ["Military service for life", "Export taxes on their grain", "Bans on leaving their villages"], "They had to pay for the land they got.")
 mc(AFT, "How did the end of the Atlantic slave trade affect slavery inside Africa?", "Cheaper slaves were used more within Africa", ["Slavery ended across Africa at once", "Africans began exporting slaves to Asia", "African states banned all forced labor"], "Producing export crops.")
-mc(AFT, "How did slavery end in the Islamic world?", "Gradually, in the twentieth century", ["Suddenly, by a 1790 decree", "Through a mass grassroots movement", "Through Haitian military pressure"], "Under international pressure, without popular movements.")
+mc(AFT, "How did slavery end in the Islamic world?", "Gradually, under international pressure", ["Suddenly, by a single sultan's decree", "Through a mass grassroots movement", "Through Haitian military pressure"], "No popular antislavery movement arose there.")
 
 # --- Nationalism
 mc(NAT, "What were most people's main loyalties before the age of nationalism?", "Local: clan, village, or region", ["National: the whole country", "Global: all of humanity", "Imperial: the ruling dynasty only"], "Small and close to home.")
 typed(NAT, "What was France's 1793 mass draft of the whole nation called?", "Levee en masse", ["Levée en masse", "Levee"], "French for a mass levy.")
 mc(NAT, "How did printing help build nations?", "It standardized dialects into shared languages", ["It spread one universal language worldwide", "It ended the use of local dialects by law", "It replaced languages with images"], "A reading public sharing a language.")
 mc(NAT, "How did nationalist leaders usually present the nation?", "As an old identity reawakened", ["As a brand-new invention", "As a gift from foreign rulers", "As a temporary alliance"], "Even though it was largely constructed.")
-mc(NAT, "When was Italy unified?", "1870", ["1815", "1848", "1914"], "One year before Germany.")
-mc(NAT, "When was Germany unified?", "1871", ["1815", "1848", "1918"], "One year after Italy.")
 mc(NAT, "Which peoples sought independence from the Ottoman Empire?", "Greeks and Serbs", ["Poles and Ukrainians", "Czechs and Hungarians", "Irish and Scots"], "In the Balkans.")
 typed(NAT, "What late 1800s movement sought a homeland for Europe's Jews in Palestine?", "Zionism", ["Zionist", "Zionist movement"], "Named for a hill in Jerusalem.")
 mc(NAT, "Which war killed about half of Paraguay's population?", "The War of the Triple Alliance", ["The Mexican–U.S. War", "The Haitian war against Napoleon's army", "The Thirty Years' War"], "Argentina, Brazil, and Uruguay against Paraguay.")
@@ -196,7 +187,6 @@ typed(FEM, "Who drafted the Seneca Falls statement that \"all men and women are 
 mc(FEM, "What did Western feminist movements focus on by the 1870s?", "The vote", ["The draft", "Divorce", "Clothing"], "Suffrage.")
 mc(FEM, "Which group used violent tactics such as smashing windows for women's suffrage?", "Britain's Women's Social and Political Union", ["America's National Woman Suffrage Association", "France's Society for Women's Education", "Brazil's Women's Newspaper Collective"], "Emily Davison belonged to the British movement.")
 mc(FEM, "Which country first gave all adult women the vote, in 1893?", "New Zealand", ["Finland", "the United States", "France"], "In the Pacific.")
-mc(FEM, "When did women in the United States win the national vote?", "1920", ["1848", "1893", "1945"], "After World War I.")
 mc(FEM, "Who professionalized nursing in Britain?", "Florence Nightingale", ["Jane Addams", "Elizabeth Cady Stanton", "Huda Sharawi"], "Not the founder of social work.")
 mc(FEM, "Who virtually invented social work in the United States?", "Jane Addams", ["Florence Nightingale", "Elizabeth Cady Stanton", "Mary Wollstonecraft"], "Not the nursing pioneer.")
 typed(FEM, "What kind of feminism based women's rights on their role as mothers?", "Maternal feminism", ["Maternal"], "From the Latin for mother.")
@@ -298,4 +288,77 @@ TERMS = [
  ["Huda Sharawi", "Founder of Egypt's first feminist organization, who cast off her veil in 1923"],
  ["Kartini", "Javanese woman (1879 to 1904) who became a pioneer of feminism and nationalism in Indonesia"],
  ["Edmund Burke", "British statesman who criticized the French Revolution's abstract rights and favored gradual reform"],
+]
+
+# Matching game sets. Each pair must be one-to-one within its set.
+# A set with "terms": True is built from TERMS at play time instead of listing pairs.
+MATCH = [
+ {"id": "people", "title": "People", "left": "Person", "right": "Known for", "pairs": [
+  ["John Locke", "Government as a social contract with the people"],
+  ["Louis XVI", "Called the Estates General and was executed"],
+  ["Robespierre", "Led the Terror through the Committee of Public Safety"],
+  ["Olympe de Gouges", "Demanded equal rights for French women"],
+  ["Napoleon Bonaparte", "Kept equality, ended liberty, conquered Europe"],
+  ["Toussaint Louverture", "Former slave who led the Haitian Revolution"],
+  ["Jean-Jacques Dessalines", "Declared independence as Haiti's first leader"],
+  ["Tupac Amaru", "Led a Native revolt in Peru, claiming Inca descent"],
+  ["Miguel Hidalgo", "Priest who led a Mexican peasant uprising"],
+  ["Simón Bolívar", "Independence leader who failed to unite South America"],
+  ["Osei Bonsu", "Asante king who questioned Britain's abolition"],
+  ["Mary Wollstonecraft", "Wrote A Vindication of the Rights of Woman"],
+  ["Elizabeth Cady Stanton", "Drafted the Seneca Falls declaration"],
+  ["Kartini", "Javanese pioneer of girls' education"],
+  ["Edmund Burke", "Conservative critic of the French Revolution"],
+  ["Pugachev", "Cossack who led a peasant revolt in Russia"],
+  ["Huda Sharawi", "Egyptian feminist who publicly cast off her veil"],
+  ["Florence Nightingale", "Professionalized nursing in Britain"],
+ ]},
+ {"id": "groups", "title": "Groups", "left": "Group", "right": "Who they were", "pairs": [
+  ["Third Estate", "Commoners, about 98 percent of the French"],
+  ["National Assembly", "Body that claimed the sole right to make France's laws"],
+  ["Committee of Public Safety", "Revolutionary body that ran the Terror"],
+  ["Loyalists", "Colonists who stayed loyal to Britain"],
+  ["Grands blancs", "Rich white planters and merchants in Saint Domingue"],
+  ["Petits blancs", "Poor whites in Saint Domingue"],
+  ["Gens de couleur libres", "Free people of color in Saint Domingue"],
+  ["Creoles", "Native-born elites of European descent in Spanish America"],
+  ["Peninsulares", "Whites born in Spain at the top of colonial society"],
+  ["Quakers", "Religious group among the first to condemn slavery"],
+  ["Abolitionists", "Campaigners to end the slave trade and slavery"],
+  ["Decembrists", "Russian army officers who sought a constitution"],
+  ["Women's Social and Political Union", "British suffragists who used violent tactics"],
+  ["Indian National Congress", "Organization voicing the idea of an Indian nation"],
+ ]},
+ {"id": "ideas", "title": "Ideas and documents", "left": "Idea or document", "right": "What it means", "pairs": [
+  ["Popular sovereignty", "The authority to govern comes from the people"],
+  ["Social contract", "Government lasts only while it serves the people"],
+  ["Declaration of the Rights of Man and Citizen", "Men are born and remain free and equal in rights"],
+  ["Declaration of Independence", "Proclaimed the colonists' right to revolution"],
+  ["A Vindication of the Rights of Woman", "Wollstonecraft's early feminist book"],
+  ["Nativism", "Calling everyone born in the Americas an Americano"],
+  ["Levée en masse", "France's draft of the whole nation for war"],
+  ["Civic nationalism", "A nation defined by territory and shared ideals"],
+  ["Racial nationalism", "A nation defined by supposed common ancestry"],
+  ["Maternal feminism", "Women's rights based on their role as mothers"],
+  ["Sharecropping", "Dependent farm labor that replaced slavery in the U.S. South"],
+  ["Indentured servitude", "Contract labor from Asia that replaced slaves on plantations"],
+  ["\"Remember Haiti\"", "White elites' warning against revolt from below"],
+  ["Independence debt", "Payment France forced on Haiti for lost \"property\""],
+  ["Zionism", "Movement for a Jewish homeland in Palestine"],
+ ]},
+ {"id": "places", "title": "Places", "left": "Place", "right": "What happened there", "pairs": [
+  ["Saint Domingue", "French sugar colony that became Haiti"],
+  ["The Bastille", "Paris prison stormed by revolutionary crowds"],
+  ["Versailles", "Palace where Parisian women marched for bread"],
+  ["Egypt", "Invaded by Napoleon, which sparked later reforms"],
+  ["Freetown", "Where the British navy freed captives from slave ships"],
+  ["Jamaica", "Site of the revolt that pushed Britain to abolish slavery"],
+  ["Brazil", "Last country in the Americas to end slavery"],
+  ["Mexico", "Where Hidalgo and Morelos led a peasant uprising"],
+  ["Louisiana", "Territory Napoleon sold after his defeat in Haiti"],
+  ["Seneca Falls", "Where the first women's rights convention met"],
+  ["New Zealand", "First country to give all women the vote"],
+  ["Java", "Kartini's home in the Dutch East Indies"],
+ ]},
+ {"id": "terms", "title": "Key terms", "left": "Term", "right": "Definition", "terms": True},
 ]

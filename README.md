@@ -9,7 +9,7 @@ Study guides for *Ways of the World* (Chapters 6 to 8, 1450 to 1900). Plain HTML
 - `ch7.html`: Chapter 7, Cultural Transformations: Religion and Science
 - `ch8.html`: Chapter 8, Atlantic Revolutions, Global Echoes
 
-Each chapter has section summaries with key points and margin questions, comparison charts, SAQ and written practice with scoring guides, a searchable key terms list with flashcards, and a quiz. Chapters 7 and 8 also have a timeline and a primary sources section.
+Each chapter has section summaries with key points and margin questions, comparison charts, SAQ and written practice with scoring guides, a searchable key terms list with flashcards, and a quiz. Chapters 7 and 8 also have a timeline and a primary sources section. Chapter 8's quiz section also has a matching game (people, groups, ideas and documents, places, and key terms); add a `MATCH` list to a chapter's `chN_quiz.py` to give another chapter one.
 
 ## Files
 

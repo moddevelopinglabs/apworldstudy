@@ -445,6 +445,159 @@ function initTerms(ch, TERMS){
   if (store.get(ch + '.termsView', 'list') === 'cards') setView(true);
 }
 
+/* ---------- matching game ----------
+   Shown in the quiz section when the chapter's data has `match` sets. Each set
+   lists one-to-one pairs (or uses the key terms). A game is a few rounds of up
+   to six pairs: pick an item on the left, then its partner on the right. */
+function initMatching(ch, data){
+  const sets = data.match; const quizSec = $('#quiz'), quizBox = $('#quiz .quiz');
+  if (!sets || !sets.length || !quizSec || !quizBox) return;
+  const ROUND = 6, PENALTY = 5, TERMS_PER_GAME = 18;
+  const pairsOf = s => s.terms ? data.terms.map(([t, d]) => [t, d]) : s.pairs;
+  // the key-terms set draws a fresh random handful each game instead of every term
+  const gameSize = s => s.terms ? Math.min(TERMS_PER_GAME, data.terms.length) : s.pairs.length;
+  const bestKey = s => ch + '.match.' + s.id;
+  const fmt = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+  const setMeta = s => {
+    const n = gameSize(s), rounds = Math.ceil(n / ROUND), best = store.get(bestKey(s), null);
+    return (s.terms ? n + ' random terms' : n + ' pairs') + ' · ' + rounds + (rounds === 1 ? ' round' : ' rounds') + (best ? ' · best ' + fmt(best) : '');
+  };
+
+  // Quiz / Matching switch
+  const seg = el('div', {class: 'seg', role: 'group', 'aria-label': 'Practice mode'});
+  const bQuiz = el('button', {type: 'button', 'aria-pressed': 'true'}, 'Quiz');
+  const bMatch = el('button', {type: 'button', 'aria-pressed': 'false'}, 'Matching game');
+  seg.append(bQuiz, bMatch);
+  quizBox.before(seg);
+  const game = el('div', {class: 'quiz matchgame', hidden: ''});
+  quizBox.after(game);
+  const setView = m => {
+    bQuiz.setAttribute('aria-pressed', !m); bMatch.setAttribute('aria-pressed', m);
+    quizBox.hidden = m; game.hidden = !m; store.set(ch + '.practiceMode', m ? 'match' : 'quiz');
+  };
+  bQuiz.addEventListener('click', () => setView(false));
+  bMatch.addEventListener('click', () => setView(true));
+
+  // setup screen
+  const setup = el('div');
+  setup.append(el('p', {class: 'mg-intro'}, 'Pick a set. Select an item on the left, then its match on the right. Each mistake adds ' + PENALTY + ' seconds to your score.'));
+  const pick = el('div', {class: 'mg-sets'});
+  setup.append(pick);
+  sets.forEach(s => {
+    const b = el('button', {type: 'button', class: 'mg-set'});
+    b.append(el('span', {class: 'mg-set-title'}, s.title), el('span', {class: 'mg-set-meta'}, setMeta(s)));
+    b.addEventListener('click', () => start(s));
+    pick.append(b);
+  });
+
+  // play screen
+  const play = el('div', {hidden: ''});
+  const meta = el('div', {class: 'q-meta'}); const mRound = el('span'), mStats = el('span'); meta.append(mRound, mStats);
+  const heads = el('div', {class: 'mg-heads'}); const hL = el('span'), hR = el('span'); heads.append(hL, hR);
+  const grid = el('div', {class: 'mg-grid'}); const colL = el('div', {class: 'mg-col'}), colR = el('div', {class: 'mg-col'}); grid.append(colL, colR);
+  const say = el('p', {class: 'note mg-say', 'aria-live': 'polite'});
+  const pRow = el('div', {class: 'row'});
+  const bNext = el('button', {type: 'button', class: 'btn', hidden: ''}, 'Next round');
+  const bQuit = el('button', {type: 'button', class: 'btn ghost small'}, 'End game');
+  pRow.append(bNext, bQuit);
+  play.append(meta, heads, grid, say, pRow);
+
+  // results screen
+  const done = el('div', {hidden: ''});
+  const big = el('p', {class: 'score-big'}), detail = el('p', {style: 'margin:0'}), bestTxt = el('p', {class: 'note'});
+  const reviewHead = el('h3'), review = el('ul', {class: 'missed'});
+  const dRow = el('div', {class: 'row'});
+  const bAgain = el('button', {type: 'button', class: 'btn'}, 'Play again');
+  const bSets = el('button', {type: 'button', class: 'btn ghost'}, 'Choose another set');
+  dRow.append(bAgain, bSets);
+  done.append(big, detail, bestTxt, reviewHead, review, dRow);
+  game.append(setup, play, done);
+
+  let G = null, tick = null;
+  function start(s){
+    const pairs = shuffle(pairsOf(s)).slice(0, gameSize(s));
+    G = { s, rounds: [], r: 0, mistakes: 0, missed: new Map(), started: null, elapsed: 0, matched: 0, total: pairs.length };
+    // spread pairs evenly so the last round is never tiny
+    const nR = Math.ceil(pairs.length / ROUND), per = Math.ceil(pairs.length / nR);
+    for (let i = 0; i < pairs.length; i += per) G.rounds.push(pairs.slice(i, i + per));
+    hL.textContent = s.left; hR.textContent = s.right;
+    setup.hidden = true; done.hidden = true; play.hidden = false;
+    renderRound();
+    game.scrollIntoView({block: 'start'});
+  }
+  const now = () => G.elapsed + (G.started ? (Date.now() - G.started) / 1000 : 0);
+  function paintStats(){ mStats.textContent = fmt(now()) + ' · ' + G.mistakes + (G.mistakes === 1 ? ' mistake' : ' mistakes'); }
+  function startClock(){ if (G.started) return; G.started = Date.now(); tick = setInterval(paintStats, 500); }
+  function stopClock(){ if (!G.started) return; G.elapsed += (Date.now() - G.started) / 1000; G.started = null; clearInterval(tick); paintStats(); }
+  function renderRound(){
+    const round = G.rounds[G.r];
+    mRound.textContent = 'Round ' + (G.r + 1) + ' of ' + G.rounds.length;
+    paintStats(); say.textContent = ''; bNext.hidden = true;
+    colL.textContent = ''; colR.textContent = '';
+    let selL = null, selR = null, left = round.length;
+    const mk = (text, side, idx) => {
+      const b = el('button', {type: 'button', class: 'mg-card', 'aria-pressed': 'false'}, text);
+      b.dataset.idx = idx; b.dataset.side = side;
+      b.addEventListener('click', () => choose(b));
+      return b;
+    };
+    shuffle(round.map((p, i) => i)).forEach(i => colL.append(mk(round[i][0], 'L', i)));
+    shuffle(round.map((p, i) => i)).forEach(i => colR.append(mk(round[i][1], 'R', i)));
+    function choose(b){
+      if (b.disabled) return;
+      startClock();
+      if (b.dataset.side === 'L') { if (selL) selL.setAttribute('aria-pressed', 'false'); selL = selL === b ? null : b; }
+      else { if (selR) selR.setAttribute('aria-pressed', 'false'); selR = selR === b ? null : b; }
+      if (selL === b || selR === b) b.setAttribute('aria-pressed', 'true');
+      if (!selL || !selR) return;
+      const a = selL, c = selR; selL = selR = null;
+      a.setAttribute('aria-pressed', 'false'); c.setAttribute('aria-pressed', 'false');
+      if (a.dataset.idx === c.dataset.idx) {
+        [a, c].forEach(x => { x.classList.add('ok'); x.disabled = true; });
+        G.matched++; left--;
+        say.textContent = 'Match: ' + a.textContent + '.';
+        if (!left) roundDone();
+      } else {
+        G.mistakes++;
+        const p = round[Number(a.dataset.idx)]; G.missed.set(p[0], p);
+        [a, c].forEach(x => { x.classList.remove('bad'); void x.offsetWidth; x.classList.add('bad'); });
+        setTimeout(() => [a, c].forEach(x => x.classList.remove('bad')), 700);
+        say.textContent = 'Not a match. Try again.';
+      }
+      paintStats();
+    }
+  }
+  function roundDone(){
+    if (G.r + 1 < G.rounds.length) {
+      stopClock();
+      say.textContent = 'Round complete. The clock is paused until you continue.';
+      bNext.hidden = false; bNext.focus({preventScroll: true});
+    } else finish();
+  }
+  bNext.addEventListener('click', () => { G.r++; renderRound(); });
+  function finish(quit){
+    stopClock();
+    play.hidden = true; done.hidden = false;
+    const score = Math.round(now() + G.mistakes * PENALTY);
+    big.textContent = fmt(score);
+    detail.textContent = (quit ? 'Stopped early: ' + G.matched + ' of ' + G.total + ' pairs matched' : 'All ' + G.total + ' pairs matched')
+      + ' in ' + fmt(now()) + ' with ' + G.mistakes + (G.mistakes === 1 ? ' mistake' : ' mistakes') + ' (+' + PENALTY + 's each).';
+    const key = bestKey(G.s), best = store.get(key, null);
+    if (!quit && (best === null || score < best)) { store.set(key, score); bestTxt.textContent = best === null ? 'First finish recorded as your best.' : 'New best! Previous best was ' + fmt(best) + '.'; }
+    else bestTxt.textContent = best === null ? '' : 'Your best: ' + fmt(best) + '.';
+    review.textContent = '';
+    reviewHead.textContent = G.missed.size ? 'Review the pairs you mixed up' : (quit ? '' : 'No mix-ups. Nice work.');
+    G.missed.forEach(([l, r]) => { const li = el('li'); li.append(el('span', {class: 'a'}, l), document.createTextNode(' — ' + r)); review.append(li); });
+    // refresh the best times on the set buttons
+    $$('.mg-set', pick).forEach((b, i) => { b.lastChild.textContent = setMeta(sets[i]); });
+  }
+  bQuit.addEventListener('click', () => { if (G.matched) finish(true); else { stopClock(); play.hidden = true; setup.hidden = false; } });
+  bAgain.addEventListener('click', () => start(G.s));
+  bSets.addEventListener('click', () => { done.hidden = true; setup.hidden = false; });
+
+  if (store.get(ch + '.practiceMode', 'quiz') === 'match') setView(true);
+}
+
 /* ---------- chapter page ---------- */
 function initChapter(ch){
   const data = DATA[ch]; if (!data) return;
@@ -488,6 +641,7 @@ function initChapter(ch){
   });
 
   initTerms(ch, data.terms);
+  initMatching(ch, data);
 
   const topicByKey = new Map(data.topics.map(t => [t[0], t]));
   initQuiz({

@@ -31,7 +31,6 @@ def typed(sec, q, answer, accepted, hint, kind="contains"):
     QUIZ.append({"section": sec, "q": q, "answer": answer, "accepted": [answer] + [a for a in accepted if a != answer], "hint": hint, "type": kind})
 
 # --- Global context
-mc(CTX, "Who asked in 1772 whether his era was \"the century of revolutions\"?", "Voltaire", ["Rousseau", "Locke", "Burke"], "A French Enlightenment writer from Chapter 7.")
 mc(CTX, "Which upheaval was led by the Cossack commander Pugachev?", "A peasant revolt in Russia", ["A slave revolt in Jamaica", "A creole revolt in Mexico", "A Sufi revolt in Persia"], "He briefly proclaimed the end of serfdom.")
 typed(CTX, "What were the wars and migrations that reshaped southern Africa in the early 1800s called?", "Mfecane", ["The mfecane"], "Means \"the crushing.\"", "exact")
 mc(CTX, "Which war's costs pushed Britain to tax its colonies and France to tax its landowners?", "The Seven Years' War", ["The Thirty Years' War", "The Hundred Years' War", "The Napoleonic Wars"], "1754 to 1763.")
@@ -60,7 +59,6 @@ typed(AM, "What 1776 document launched the American struggle for independence?",
 # --- French Revolution
 mc(FR, "Why did Louis XVI call the Estates General in 1789?", "To raise taxes for a nearly bankrupt government", ["To declare war on Britain over its American colonies", "To abolish slavery in the French Caribbean", "To elect a new king after a disputed death"], "Aiding the Americans had been expensive.")
 mc(FR, "Who made up the Third Estate?", "Commoners", ["Clergy", "Nobles", "Royal officials"], "Everyone outside the first two estates.")
-mc(FR, "About what share of France's people belonged to the First and Second Estates?", "About 2 percent", ["About 20 percent", "About 50 percent", "About 75 percent"], "A tiny privileged minority.")
 typed(FR, "What did the Third Estate's representatives call themselves when they claimed lawmaking power?", "National Assembly", ["The National Assembly"], "Two words, the first about the nation.")
 typed(FR, "Which 1789 French document said men are \"born and remain free and equal in rights\"?", "Declaration of the Rights of Man and Citizen", ["Rights of Man and Citizen", "Rights of Man", "Declaration of the Rights of Man"], "Rights of ...")
 mc(FR, "How did the main source of conflict in the French Revolution differ from the American one?", "It came from conflicts inside French society", ["It came from a war with a distant colony", "It came from a dispute over religious belief", "It came from an invasion by the British"], "Nobles, middle class, workers, and peasants.")
@@ -69,17 +67,13 @@ mc(FR, "What did French peasants burn during the revolution?", "Records of their
 mc(FR, "Which revolution was the French one most like, according to the textbook?", "The later Russian and Chinese revolutions", ["The earlier American Revolution", "The later Latin American independence wars", "The earlier English Reformation"], "Profound social upheavals.")
 typed(FR, "Who led the Terror through the Committee of Public Safety?", "Robespierre", ["Maximilien Robespierre"], "He was guillotined himself in 1794.")
 mc(FR, "What was the device used for executions during the Terror?", "The guillotine", ["The gallows", "The firing squad", "The pillory"], "A falling blade.")
-mc(FR, "What marked a fresh start for France in 1792?", "A new calendar beginning with Year 1", ["A new king chosen by the National Assembly", "A new church headed by the pope", "A new capital built at Versailles"], "Time itself restarted.")
-mc(FR, "How did the French revolutionaries reorganize the country's administration?", "Into 83 departments with new names", ["Into 13 states with elected governors", "Into 3 estates with separate laws", "Into 50 provinces led by nobles"], "Rationalized territorial units.")
+mc(FR, "What symbolized France starting over during the revolution?", "A new calendar beginning with Year 1", ["A new king chosen by the National Assembly", "A new church headed by the pope", "A new capital built at Versailles"], "Time itself restarted.")
 mc(FR, "What replaced the Catholic Church in recording births, marriages, and deaths?", "The state", ["The army", "The guilds", "The nobility"], "Secularization.")
-mc(FR, "What was Notre Dame Cathedral briefly turned into?", "A Temple of Reason", ["A royal prison", "A barracks for the National Guard", "A public market"], "An Enlightenment ideal.")
-mc(FR, "How big was the army revolutionary France built?", "About 800,000 men", ["About 80,000 men", "About 8,000 men", "About 8 million men"], "The world's largest at the time.")
 
 # --- Women
 mc(FW, "Why did about 7,000 Parisian women march on Versailles in October 1789?", "They were desperate about the bread shortage", ["They demanded the right to vote", "They wanted to rescue the king from the National Assembly", "They protested the sale of church lands"], "Food, and the royal family.")
 mc(FW, "What fortress did women help storm in July 1789?", "The Bastille", ["The Louvre", "Versailles", "The Tuileries"], "A prison symbolizing the old regime.")
 typed(FW, "Which French playwright insisted that \"woman is born free and lives equal to man in her rights\"?", "Olympe de Gouges", ["de Gouges", "Gouges"], "First name Olympe.")
-mc(FW, "What did one petition call women?", "The Third Estate of the Third Estate", ["The First Estate of the Republic", "The mothers of the new nation", "The citizens of the old regime"], "Class plus gender.")
 mc(FW, "What did France's all-male legislature do to women's clubs in 1793?", "Banned them", ["Funded them", "Merged them", "Elected them"], "Politics was declared men's business.")
 mc(FW, "Which group did revolutionary France still deny political rights to?", "Women", ["Jews", "Protestants", "Commoners"], "The others gained rights or freedoms.")
 mc(FW, "What long-term effect did the French Revolution have on women's rights?", "It opened the question for open debate", ["It gave French women the vote", "It closed the debate for good", "It made women eligible for the army"], "Foundations of modern feminism.")
@@ -95,8 +89,6 @@ typed(NAP, "Which general seized power in France in 1799?", "Napoleon Bonaparte"
 
 # --- Haiti
 typed(HT, "What was the French colony that became Haiti called?", "Saint Domingue", ["Saint-Domingue", "St. Domingue", "Santo Domingo"], "Saint ...")
-mc(HT, "About what share of the world's sugar did Saint Domingue produce?", "About 40 percent", ["About 4 percent", "About 15 percent", "About 90 percent"], "It was the richest colony in the world.")
-mc(HT, "About how many enslaved people lived in Saint Domingue?", "About 500,000", ["About 40,000", "About 30,000", "About 5 million"], "The vast majority of the population.")
 typed(HT, "What were Saint Domingue's poor whites called?", "Petits blancs", ["Petit blancs", "Petits-blancs"], "French for \"little whites.\"", "exact")
 typed(HT, "What were Saint Domingue's free people of color called in French?", "Gens de couleur libres", ["Gens de couleur", "Gens de couleur libre"], "People of color, free.")
 mc(HT, "What did the grands blancs want from the French Revolution?", "More self-rule and freer trade", ["Freedom for all enslaved people", "Equal rights for free people of color", "Rule by the French king alone"], "Rich planters' interests.")
@@ -104,7 +96,6 @@ mc(HT, "What did free people of color want from the French Revolution?", "Equal 
 mc(HT, "What rumor helped trigger the 1791 slave uprising?", "That the king had already ended slavery", ["That Britain had invaded the colony", "That the planters planned a massacre", "That Spain had bought the colony"], "Something about the French king.")
 typed(HT, "Which former slave led the Haitian Revolution?", "Toussaint Louverture", ["Toussaint", "Toussaint L'Ouverture", "Louverture"], "First name Toussaint.")
 mc(HT, "Why is the Haitian Revolution unique in world history?", "It was the only fully successful slave revolt", ["It was the first revolution to use a guillotine", "It was the only revolution led by a king", "It was the first revolution in South America"], "The last became first.")
-mc(HT, "What does the name \"Haiti\" mean in the Taino language?", "Mountainous", ["Free land", "Black nation", "Sugar island"], "About the landscape.")
 typed(HT, "Who declared Haiti's independence on January 1, 1804?", "Jean-Jacques Dessalines", ["Dessalines"], "Toussaint's successor.")
 mc(HT, "How did Haiti define its citizens in law?", "All as black and legally equal", ["By wealth and property ownership", "By descent from French settlers", "By loyalty to the French king"], "A direct challenge to color hierarchies.")
 mc(HT, "What happened to Haiti's economy after independence?", "It became a land of small farmers", ["It became the world's sugar leader", "It became an industrial power", "It became a British trading post"], "Plantations were destroyed and land redistributed.")
@@ -131,7 +122,6 @@ mc(LA, "What was \"nativism\" in the Latin American revolutions?", "Calling ever
 # --- Latin American outcomes
 mc(LAO, "What happened to colonial society in Spanish America after independence?", "It was largely preserved", ["It was mostly destroyed", "It was mostly Africanized", "It was mostly industrialized"], "The state fell; the society stayed.")
 mc(LAO, "How did women fare after Latin American independence?", "They stayed excluded from political life", ["They won the vote across most new states", "They became most of the new officer corps", "They gained equal property rights by law"], "Despite their participation.")
-mc(LAO, "About how many women were executed in Colombia for disloyalty to the Crown?", "About forty-eight", ["About four", "About four hundred", "About four thousand"], "Dozens.")
 mc(LAO, "Why did the Spanish colonies not unite into one country?", "Distance, geography, and regional identities", ["A treaty banned unity under Spanish law", "Bolívar preferred many small, separate republics", "The United States forbade a union"], "Nothing like the compact thirteen colonies.")
 mc(LAO, "What did Bolívar mean when he wrote that revolutionaries had \"ploughed the sea\"?", "Their efforts had come to nothing", ["Their navy had defeated Spain", "Their trade had crossed the Atlantic", "Their farms had fed the nation"], "Plowing water leaves no furrow.")
 mc(LAO, "How did the Americas' fortunes reverse after independence?", "The United States grew richer than Latin America", ["Latin America grew richer than the United States", "Both regions became colonies of Britain", "Both regions abolished slavery at once"], "The former backwater pulled ahead.")
@@ -169,7 +159,6 @@ mc(NAT, "How did printing help build nations?", "It standardized dialects into s
 mc(NAT, "How did nationalist leaders usually present the nation?", "As an old identity reawakened", ["As a brand-new invention", "As a gift from foreign rulers", "As a temporary alliance"], "Even though it was largely constructed.")
 mc(NAT, "Which peoples sought independence from the Ottoman Empire?", "Greeks and Serbs", ["Poles and Ukrainians", "Czechs and Hungarians", "Irish and Scots"], "In the Balkans.")
 typed(NAT, "What late 1800s movement sought a homeland for Europe's Jews in Palestine?", "Zionism", ["Zionist", "Zionist movement"], "Named for a hill in Jerusalem.")
-mc(NAT, "Which war killed about half of Paraguay's population?", "The War of the Triple Alliance", ["The Mexican–U.S. War", "The Haitian war against Napoleon's army", "The Thirty Years' War"], "Argentina, Brazil, and Uruguay against Paraguay.")
 
 # --- Kinds of nationalism
 mc(NATW, "What happened when Russia imposed the Russian language on its empire?", "Ukrainian, Polish, and Finnish nationalism grew", ["Every subject people adopted Russian identity", "Russia gave up its non-Russian territories", "The tsar was overthrown in a single year"], "It backfired.")
@@ -190,7 +179,6 @@ mc(FEM, "Which country first gave all adult women the vote, in 1893?", "New Zeal
 mc(FEM, "Who professionalized nursing in Britain?", "Florence Nightingale", ["Jane Addams", "Elizabeth Cady Stanton", "Huda Sharawi"], "Not the founder of social work.")
 mc(FEM, "Who virtually invented social work in the United States?", "Jane Addams", ["Florence Nightingale", "Elizabeth Cady Stanton", "Mary Wollstonecraft"], "Not the nursing pioneer.")
 typed(FEM, "What kind of feminism based women's rights on their role as mothers?", "Maternal feminism", ["Maternal"], "From the Latin for mother.")
-mc(FEM, "Which play shocked Europe when its heroine left her husband and children?", "A Doll's House", ["The Marriage of Figaro", "A Vindication", "The Solitude of Self"], "By Henrik Ibsen, 1879.")
 mc(FEM, "Which Egyptian feminist threw her veil into the sea in 1923?", "Huda Sharawi", ["Empress Haruko", "Olympe de Gouges", "Kartini"], "Founder of Egypt's first feminist organization.")
 mc(FEM, "What did opponents claim about education for women?", "It would harm their reproductive health", ["It would make them better wives", "It would make women too religious and too obedient", "It would end the need for schools"], "Some doctors and academics said so.")
 
@@ -208,85 +196,84 @@ mc(REF, "What did supporters of revolution say about its violence?", "Injustice 
 mc(REF, "Which argument did critics make against revolutions?", "Gradual reform was already bringing change", ["Revolutions always failed to change anything", "Kings had already granted universal suffrage", "Enlightenment ideas had been fully disproven"], "Feudalism and slavery were ending anyway.")
 
 TERMS = [
- ["Atlantic revolutions", "The connected revolutions in North America, France, Haiti, and Latin America, roughly 1775 to 1825"],
- ["Seven Years' War", "Global war (1754 to 1763) between Britain and France whose costs led to new taxes that helped spark revolution"],
- ["Pugachev's revolt", "Cossack-led peasant uprising in Russia (1773 to 1774) that briefly proclaimed the end of serfdom"],
- ["Mfecane", "\"The crushing\": wars and migrations that reshaped southern Africa in the early 1800s"],
+ ["Atlantic revolutions", "The connected revolutions in North America, France, Haiti, and Latin America"],
+ ["Seven Years' War", "Global war between Britain and France whose costs led to new taxes that helped spark revolution"],
+ ["Pugachev's revolt", "Cossack-led peasant uprising in Russia that briefly proclaimed the end of serfdom"],
+ ["Mfecane", "\"The crushing\": wars and migrations that reshaped southern Africa"],
  ["Popular sovereignty", "The idea that the authority to govern comes from the people, not from God or tradition"],
  ["Social contract", "Locke's idea that government is an agreement with the people that lasts only while it serves them"],
  ["Republic", "A state governed by elected representatives of the people rather than a monarch"],
  ["Democratic revolutions", "A name for the Atlantic revolutions, because they extended political rights further than before"],
- ["American Revolution", "Colonial break from Britain (1775 to 1787) that changed politics more than society"],
- ["Declaration of Independence", "1776 American document that proclaimed independence and a \"right to revolution\""],
- ["U.S. Constitution", "1787 federal constitution with a Bill of Rights, checks and balances, and separation of church and state"],
+ ["American Revolution", "Colonial break from Britain that changed politics more than society"],
+ ["Declaration of Independence", "American document that proclaimed independence and a \"right to revolution\""],
+ ["U.S. Constitution", "Federal constitution with a Bill of Rights, checks and balances, and separation of church and state"],
  ["Loyalists", "Colonists who stayed loyal to Britain; many fled and had their land seized"],
- ["Estates General", "Old French assembly of clergy, nobles, and commoners called by Louis XVI in 1789"],
- ["Third Estate", "Commoners, about 98 percent of the French population"],
- ["National Assembly", "Body formed by the Third Estate in 1789 that claimed sole power to make France's laws"],
- ["Declaration of the Rights of Man and Citizen", "1789 French statement that men are born and remain free and equal in rights"],
+ ["Estates General", "Old French assembly of clergy, nobles, and commoners called by Louis XVI to raise taxes"],
+ ["Third Estate", "Commoners, the vast majority of the French population"],
+ ["National Assembly", "Body formed by the Third Estate that claimed sole power to make France's laws"],
+ ["Declaration of the Rights of Man and Citizen", "French statement that men are born and remain free and equal in rights"],
  ["Ancien régime", "The \"old regime\" of France before the revolution"],
- ["Louis XVI", "French king who called the Estates General and was executed in 1793"],
- ["Marie Antoinette", "French queen executed in 1793"],
- ["The Terror", "Radical phase (1793 to 1794) when tens of thousands of suspected enemies were executed"],
- ["Robespierre", "Radical leader of the Committee of Public Safety during the Terror; guillotined in 1794"],
+ ["Louis XVI", "French king who called the Estates General and was later executed"],
+ ["Marie Antoinette", "French queen executed during the revolution"],
+ ["The Terror", "Radical phase when tens of thousands of suspected enemies of the revolution were executed"],
+ ["Robespierre", "Radical leader of the Committee of Public Safety during the Terror; later guillotined himself"],
  ["Committee of Public Safety", "Revolutionary body that ran the Terror"],
  ["Guillotine", "Beheading device used for executions during the French Revolution"],
- ["Bastille", "Paris fortress and prison stormed in July 1789, a symbol of the old regime"],
- ["March on Versailles", "October 1789 march by about 7,000 Parisian women over bread that forced the royal family to Paris"],
+ ["Bastille", "Paris fortress and prison stormed by crowds, a symbol of the old regime"],
+ ["March on Versailles", "March by Parisian women over bread that forced the royal family back to Paris"],
  ["Olympe de Gouges", "French playwright who demanded that women be recognized as equal to men in rights"],
- ["Napoleon Bonaparte", "General who seized power in 1799, kept equality but ended liberty, and conquered much of Europe"],
+ ["Napoleon Bonaparte", "General who seized power, kept equality but ended liberty, and conquered much of Europe"],
  ["Napoleonic Code", "Napoleon's secular law code, which spread legal equality for men across his empire"],
  ["Saint Domingue", "France's richest colony, which became Haiti"],
  ["Grands blancs", "Wealthy white planters, merchants, and lawyers in Saint Domingue"],
  ["Petits blancs", "Poor whites in Saint Domingue who wanted equal citizenship for all whites"],
  ["Gens de couleur libres", "Free people of color in Saint Domingue, many of mixed race"],
- ["Haitian Revolution", "Slave revolt (1791 to 1804) that ended slavery and French rule, the only fully successful slave revolt in history"],
+ ["Haitian Revolution", "Slave revolt that ended slavery and French rule, the only fully successful slave revolt in history"],
  ["Toussaint Louverture", "Former slave who led the Haitian Revolution"],
- ["Jean-Jacques Dessalines", "Haiti's first head of state, who declared independence on January 1, 1804"],
- ["Independence debt", "Payment France forced on Haiti in 1825 for lost colonial \"property\"; paid off only in 1947"],
+ ["Jean-Jacques Dessalines", "Haiti's first head of state, who declared its independence"],
+ ["Independence debt", "Huge payment France forced on Haiti for lost colonial \"property\""],
  ["\"Remember Haiti\"", "Phrase expressing white elites' fear of revolution from below"],
  ["Louisiana Purchase", "U.S. purchase of French territory after Napoleon's defeat in Haiti"],
  ["Creoles", "Native-born elites of European descent in Spanish America"],
  ["Peninsulares", "Whites born in Spain, at the top of colonial society"],
  ["Casta system", "The racial hierarchy of colonial Latin America"],
- ["Latin American revolutions", "Independence wars (1808 to 1826) led by creole elites that ended colonial rule but kept colonial society"],
- ["Hidalgo-Morelos rebellion", "1810 to 1811 Mexican peasant uprising led by two priests and crushed by creoles and the Church"],
- ["Tupac Amaru", "Leader of a 1780s Native revolt in Peru who claimed descent from the last Inca emperor"],
+ ["Latin American revolutions", "Independence wars led by creole elites that ended colonial rule but kept colonial society"],
+ ["Hidalgo-Morelos rebellion", "Mexican peasant uprising led by two priests and crushed by creoles and the Church"],
+ ["Tupac Amaru", "Leader of a Native revolt in Peru who claimed descent from the last Inca emperor"],
  ["Simón Bolívar", "Venezuelan independence leader whose dream of a united South America failed"],
  ["José de San Martín", "Argentine general who led independence struggles"],
  ["Nativism", "Creole strategy of calling everyone born in the Americas an Americano against those born in Spain or Portugal"],
- ["Decembrist revolt", "Failed 1825 uprising by Russian officers seeking a constitution"],
- ["Universal male suffrage", "Voting rights for all adult men, granted by most Western states by 1914"],
+ ["Decembrist revolt", "Failed uprising by Russian army officers seeking a constitution"],
+ ["Universal male suffrage", "Voting rights for all adult men, which most Western states granted after the revolutions"],
  ["Abolitionist movement", "Movement to end the slave trade and slavery, strongest in Britain"],
  ["Quakers", "Religious group among the first to condemn slavery as a sin"],
- ["Great Jamaica Revolt", "1831 to 1832 revolt of about 60,000 enslaved people that pushed Britain to abolish slavery"],
+ ["Great Jamaica Revolt", "Large slave revolt in Jamaica that pushed Britain to abolish slavery"],
  ["Freetown", "Settlement in Sierra Leone where the British navy freed captives from slave ships"],
  ["Osei Bonsu", "Asante king who questioned why Britain stopped buying slaves"],
- ["Emancipation of the serfs", "Russia's 1861 decree freeing serfs, who received land but owed redemption payments"],
+ ["Emancipation of the serfs", "Russian tsar's decree freeing serfs, who received land but owed redemption payments"],
  ["Sharecropping", "Dependent labor system in the U.S. South that left freed people poor and in debt"],
  ["Indentured servants", "Contract workers, many from India and China, who replaced slaves on plantations"],
  ["Redemption dues", "Payments Russia's freed serfs owed for their land"],
  ["Nationalism", "The idea that humanity is divided into nations, each deserving its own state"],
- ["Levée en masse", "France's 1793 mass draft that mobilized the whole nation for war"],
- ["Unification of Italy and Germany", "New nation-states created in 1870 and 1871"],
+ ["Levée en masse", "France's mass draft that mobilized the whole nation for war"],
+ ["Unification of Italy and Germany", "Creation of two new nation-states from previously divided peoples"],
  ["Zionism", "Movement seeking a Jewish homeland in Palestine"],
  ["Civic nationalism", "Nationalism tied to territory and ideals that let newcomers assimilate"],
  ["Racial nationalism", "Nationalism based on supposed common ancestry that excluded groups like Jews"],
- ["Egypt for the Egyptians", "1870s Egyptian nationalist movement against British and French interference"],
- ["Indian National Congress", "Organization founded in 1885 that expressed the idea of an Indian nation"],
+ ["Egypt for the Egyptians", "Egyptian nationalist movement against British and French interference"],
+ ["Indian National Congress", "Organization that expressed the idea of an Indian nation"],
  ["Feminism", "Movement challenging women's subordination to men"],
  ["Mary Wollstonecraft", "English author of A Vindication of the Rights of Woman"],
  ["Vindication of the Rights of Woman", "Wollstonecraft's book, one of the earliest feminist works"],
- ["Seneca Falls Convention", "1848 Women's Rights Convention in New York, the first organized feminist gathering"],
+ ["Seneca Falls Convention", "Women's Rights Convention in New York, the first organized feminist gathering"],
  ["Elizabeth Cady Stanton", "Drafted the Seneca Falls declaration that \"all men and women are created equal\""],
  ["Suffrage", "The right to vote"],
  ["Maternal feminism", "Feminism that based women's rights on their role as mothers"],
  ["Women's Social and Political Union", "British suffrage group that used violent tactics"],
  ["Florence Nightingale", "Professionalized nursing in Britain"],
  ["Jane Addams", "Pioneered social work in the United States"],
- ["A Doll's House", "Ibsen's 1879 play whose heroine leaves her husband and children"],
- ["Huda Sharawi", "Founder of Egypt's first feminist organization, who cast off her veil in 1923"],
- ["Kartini", "Javanese woman (1879 to 1904) who became a pioneer of feminism and nationalism in Indonesia"],
+ ["Huda Sharawi", "Founder of Egypt's first feminist organization, who publicly cast off her veil"],
+ ["Kartini", "Javanese woman who became a pioneer of feminism and nationalism in Indonesia"],
  ["Edmund Burke", "British statesman who criticized the French Revolution's abstract rights and favored gradual reform"],
 ]
 
@@ -314,7 +301,7 @@ MATCH = [
   ["Florence Nightingale", "Professionalized nursing in Britain"],
  ]},
  {"id": "groups", "title": "Groups", "left": "Group", "right": "Who they were", "pairs": [
-  ["Third Estate", "Commoners, about 98 percent of the French"],
+  ["Third Estate", "Commoners, the vast majority of the French"],
   ["National Assembly", "Body that claimed the sole right to make France's laws"],
   ["Committee of Public Safety", "Revolutionary body that ran the Terror"],
   ["Loyalists", "Colonists who stayed loyal to Britain"],

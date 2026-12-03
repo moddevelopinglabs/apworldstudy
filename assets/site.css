@@ -312,3 +312,13 @@ details.export ol{margin:.75rem 0 0;font-size:.85rem}
 @keyframes mg-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .mg-say{min-height:1.4em;margin:.85rem 0 .6rem}
 @media (max-width:600px){.mg-card{font-size:.85rem;padding:.6rem}.mg-grid,.mg-heads{gap:.5rem}}
+
+/* tap a bold key word for its definition */
+.term-link{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline dotted;text-decoration-color:var(--c,var(--people));text-decoration-thickness:2px;text-underline-offset:.22em;border-radius:3px}
+.term-link:hover,.term-link[aria-expanded="true"]{background:var(--tint);text-decoration-style:solid}
+.term-pop{position:absolute;z-index:30;width:min(21rem,calc(100vw - 24px));padding:.75rem 2.2rem .8rem 1rem;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-family:var(--sans);font-size:.92rem;line-height:1.45}
+.term-pop-title{margin:0 0 .25rem;font-weight:600}
+.term-pop-def{margin:0}
+.term-pop-close{position:absolute;top:.35rem;right:.4rem;width:1.8rem;height:1.8rem;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer}
+.term-pop-close:hover{background:var(--tint);color:var(--ink)}
+@media print{.term-pop{display:none!important}.term-link{text-decoration:none}}

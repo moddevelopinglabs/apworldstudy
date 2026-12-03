@@ -445,6 +445,76 @@ function initTerms(ch, TERMS){
   if (store.get(ch + '.termsView', 'list') === 'cards') setView(true);
 }
 
+/* ---------- tap a bold word for its definition ----------
+   Bold words in the reading sections that match a key term become buttons.
+   Tapping one opens a small box under the word with the term's definition. */
+function initTermPops(TERMS){
+  if (!TERMS || !TERMS.length) return;
+  const stem = w => w.endsWith('ies') ? w.slice(0, -3) + 'y' : (w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+  const key = s => norm(s).replace(/^the /, '').split(' ').map(stem).join(' ');
+  // a term may list other forms of the word as a third item: ["Zionism", "...", ["Zionist"]]
+  const exact = new Map();
+  TERMS.forEach(t => { exact.set(key(t[0]), t); (t[2] || []).forEach(a => exact.set(key(a), t)); });
+  const byLen = TERMS.slice().sort((a, b) => b[0].length - a[0].length);
+  const has = (hay, needle) => (' ' + hay + ' ').includes(' ' + needle + ' ');
+  function find(text){
+    const k = key(text);
+    if (!k) return null;
+    if (exact.has(k)) return exact.get(k);
+    // the term sits inside a longer bold phrase: "Maximilien Robespierre" -> "Robespierre"
+    for (const t of byLen) { const tk = key(t[0]); if (tk.length >= 5 && has(k, tk)) return t; }
+    // the bold words plus a generic ending make the term: "Seneca Falls" -> "Seneca Falls Convention"
+    const ENDINGS = ['movement', 'convention', 'revolt', 'rebellion', 'uprising', 'revolution', 'war', 'company', 'system', 'trade'];
+    for (const t of byLen) { const tk = key(t[0]); if (k.length >= 5 && ENDINGS.some(e => tk === k + ' ' + e)) return t; }
+    return null;
+  }
+
+  const pop = el('div', {class: 'term-pop', role: 'dialog', hidden: ''});
+  const pTitle = el('p', {class: 'term-pop-title'}), pDef = el('p', {class: 'term-pop-def'});
+  const pClose = el('button', {type: 'button', class: 'term-pop-close', 'aria-label': 'Close definition'}, '×');
+  pop.append(pClose, pTitle, pDef);
+  document.body.append(pop);
+  let openBtn = null;
+
+  function place(btn){
+    const r = btn.getBoundingClientRect(), gap = 8, pad = 12;
+    pop.style.left = '0px'; pop.style.top = '0px';
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = r.left + window.scrollX + r.width / 2 - w / 2;
+    left = Math.max(window.scrollX + pad, Math.min(left, window.scrollX + document.documentElement.clientWidth - w - pad));
+    let top = r.bottom + window.scrollY + gap;
+    if (r.bottom + gap + h > window.innerHeight && r.top - gap - h > 0) top = r.top + window.scrollY - gap - h; // flip above near the bottom
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  function close(){ if (!openBtn) return; openBtn.setAttribute('aria-expanded', 'false'); openBtn = null; pop.hidden = true; }
+  function open(btn){
+    if (openBtn === btn) return close();
+    close();
+    const [t, d] = btn._term;
+    pTitle.textContent = t; pDef.textContent = d; pop.setAttribute('aria-label', t);
+    pop.hidden = false; place(btn);
+    btn.setAttribute('aria-expanded', 'true'); openBtn = btn;
+  }
+  pClose.addEventListener('click', () => { const b = openBtn; close(); if (b) b.focus(); });
+  document.addEventListener('click', e => { if (openBtn && !pop.contains(e.target) && !e.target.closest('.term-link')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openBtn) { const b = openBtn; close(); b.focus(); } });
+  window.addEventListener('resize', () => { if (openBtn) place(openBtn); });
+
+  let n = 0;
+  $$('.entry .prose strong, .block .prose strong').forEach(s => {
+    if (s.closest('.term-link')) return;
+    const t = find(s.textContent); if (!t) return;
+    // an inline span (not a <button>) so long terms wrap with the sentence instead of jumping to their own line
+    const b = el('span', {class: 'term-link', role: 'button', tabindex: '0', 'aria-expanded': 'false', 'aria-haspopup': 'dialog', title: 'Show definition'});
+    b._term = t;
+    s.replaceWith(b); b.append(s);
+    b.addEventListener('click', () => open(b));
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(b); } });
+    n++;
+  });
+  document.body.dataset.termLinks = n;
+}
+
 /* ---------- matching game ----------
    Shown in the quiz section when the chapter's data has `match` sets. Each set
    lists one-to-one pairs (or uses the key terms). A game is a few rounds of up
@@ -641,6 +711,7 @@ function initChapter(ch){
   });
 
   initTerms(ch, data.terms);
+  initTermPops(data.terms);
   initMatching(ch, data);
 
   const topicByKey = new Map(data.topics.map(t => [t[0], t]));

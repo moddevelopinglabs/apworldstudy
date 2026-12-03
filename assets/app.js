@@ -449,7 +449,9 @@ function initTerms(ch, TERMS){
    Two voices:
    - Device voice: the browser's built-in speech (Web Speech API). Starts instantly.
    - Natural AI voice (optional): the open-source Kokoro model, run in the browser
-     by assets/tts-worker.js. Downloads once (about 90 MB), then works offline.
+     by assets/tts-worker.js. Downloads once, then works offline: about 310 MB for
+     the fast version on the graphics card (WebGPU), or about 90 MB for the smaller
+     version on the processor, which can pause between sentences on slow devices.
    The first Listen asks which one to use in a popup on the page; the choice is
    remembered and can be changed from the player bar.
    Read-along follows word by word: paragraphs are split into word spans, and the
@@ -572,10 +574,22 @@ function initReader(ch){
       if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); }
       if (this.ctx.state === 'suspended' && !this.paused) this.ctx.resume();
     },
-    start(){
+    start(model){
       if (this.loading) return this.loading;
+      model = model || store.get('apw.tts.kmodel', 'cpu');
+      this.loading = this.boot(model).catch(e => {
+        if (model !== 'gpu') throw e;
+        // the graphics card version couldn't start: use the smaller processor version instead
+        this.fellBack = true; store.set('apw.tts.kmodel', 'cpu'); this.progress.clear();
+        return this.boot('cpu');
+      }).catch(e => { this.loading = null; throw e; });
+      return this.loading;
+    },
+    boot(model){
+      if (this.worker) this.worker.terminate();
       this.worker = new Worker('assets/tts-worker.js', {type: 'module'});
-      this.loading = new Promise((ok, fail) => {
+      this.model = model;
+      const started = new Promise((ok, fail) => {
         this.worker.onmessage = ({data}) => {
           if (data.type === 'progress') {
             if (data.file && data.total) this.progress.set(data.file, [data.loaded || 0, data.total]);
@@ -585,13 +599,13 @@ function initReader(ch){
           else if (data.type === 'audio') { const p = this.pending.get(data.id); if (p) { this.pending.delete(data.id); p.ok(data); } }
           else if (data.type === 'error') {
             if (data.id != null) { const p = this.pending.get(data.id); if (p) { this.pending.delete(data.id); p.fail(new Error(data.message)); } }
-            else { this.error = data.message; this.loading = null; fail(new Error(data.message)); }
+            else { this.error = data.message; fail(new Error(data.message)); }
           }
         };
-        this.worker.onerror = e => { this.error = e.message || 'The voice model could not start.'; this.loading = null; fail(new Error(this.error)); };
+        this.worker.onerror = e => { this.error = e.message || 'The voice model could not start.'; fail(new Error(this.error)); };
       });
-      this.worker.postMessage({type: 'load'});
-      return this.loading;
+      this.worker.postMessage({type: 'load', model});
+      return started;
     },
     bytes(){ let l = 0, t = 0; this.progress.forEach(([a, b]) => { l += a; t += b; }); return [l, t]; },
     gen(text){
@@ -636,6 +650,10 @@ function initReader(ch){
     stop(){ this.cur = ++this.seq; this.paused = false; cancelAnimationFrame(this.raf); try { this.src && this.src.stop(); } catch (e) {} this.src = null; if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
     canResumeInPlace: true,
   };
+
+  // does this browser have a graphics card the AI voice can use (WebGPU)?
+  let hasGPU = false;
+  if (canNatural && navigator.gpu) navigator.gpu.requestAdapter().then(a => { hasGPU = !!a; }, () => {});
 
   const engineName = () => {
     const pick = store.get('apw.tts.engine', '');
@@ -783,9 +801,16 @@ function initReader(ch){
     const grid = el('div', {class: 'tts-choices'});
     const ai = el('div', {class: 'tts-choice'});
     ai.append(el('p', {class: 'tts-choice-title'}, 'Natural AI voice'),
-      el('p', {}, 'Sounds like a real person. Downloads a voice model once (about 90 MB), then works offline. It runs on your device, so it is best on a laptop or a newer phone.'));
-    const bAi = el('button', {type: 'button', class: 'btn'}, 'Download AI voice');
+      el('p', {}, hasGPU
+        ? 'Sounds like a real person. Runs on your graphics card, so it reads smoothly. Downloads once (about 310 MB), then works offline.'
+        : 'Sounds like a real person. Downloads once (about 90 MB), then works offline. It runs on your processor, so it may pause briefly between sentences on slower devices.'));
+    const bAi = el('button', {type: 'button', class: 'btn'}, hasGPU ? 'Download AI voice (310 MB)' : 'Download AI voice (90 MB)');
     ai.append(bAi);
+    let bSmall = null;
+    if (hasGPU) { // offer the smaller processor version too
+      bSmall = el('button', {type: 'button', class: 'tts-link'}, 'Smaller download instead (90 MB, may pause between sentences)');
+      ai.append(bSmall);
+    }
     const dv = el('div', {class: 'tts-choice'});
     dv.append(el('p', {class: 'tts-choice-title'}, 'Device voice'), el('p', {}, 'Starts right away with your browser’s built-in voice. Nothing to download.'));
     const bDv = el('button', {type: 'button', class: 'btn ghost'}, 'Use device voice');
@@ -795,13 +820,15 @@ function initReader(ch){
     const foot = el('p', {class: 'note'}, 'You can switch anytime from the player bar at the bottom of the page.');
     const bCancel = el('button', {type: 'button', class: 'tts-modal-x', 'aria-label': 'Close'}, '×');
     modal.append(bCancel, grid, foot);
-    bAi.addEventListener('click', () => { natural.ensureCtx(); downloading(); });
+    bAi.addEventListener('click', () => { natural.ensureCtx(); downloading(hasGPU ? 'gpu' : 'cpu'); });
+    if (bSmall) bSmall.addEventListener('click', () => { natural.ensureCtx(); downloading('cpu'); });
     bDv.addEventListener('click', () => { store.set('apw.tts.engine', 'device'); fillVoices(); closeChooser(true); });
     bCancel.addEventListener('click', () => closeChooser(false));
     back.hidden = false; document.body.classList.add('tts-modal-open');
     if (natural.loading) downloading(); else bAi.focus();
   }
-  function downloading(){
+  function downloading(model){
+    if (model) store.set('apw.tts.kmodel', model);
     modal.textContent = '';
     modal.append(el('h2', {id: 'tts-modal-h'}, 'Downloading the AI voice'));
     const msg = el('p', {}, 'Getting ready…');
@@ -821,7 +848,7 @@ function initReader(ch){
     };
     bMeanwhile.addEventListener('click', () => { closeChooser(true); });
     const wasLoading = !!natural.loading;
-    natural.start().then(() => {
+    natural.start(model).then(() => {
       store.set('apw.tts.engine', 'natural'); fillVoices();
       status('');
       if (!back.hidden) closeChooser(true);

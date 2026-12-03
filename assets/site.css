@@ -381,3 +381,5 @@ body.tts-modal-open{overflow:hidden}
 .tts-meter{height:8px;border-radius:4px;margin:.25rem 0 .9rem}
 .tts-meter span{background:var(--people);transition:width .2s}
 @media (max-width:600px){.tts-choices{grid-template-columns:1fr}.tts-engine{flex:1 1 6rem}}
+.tts-link{margin-top:.55rem;align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-size:.82rem;color:var(--muted);text-decoration:underline;text-underline-offset:.15em;cursor:pointer;text-align:left}
+.tts-link:hover{color:var(--ink)}

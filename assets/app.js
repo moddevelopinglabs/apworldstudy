@@ -445,6 +445,147 @@ function initTerms(ch, TERMS){
   if (store.get(ch + '.termsView', 'list') === 'cards') setView(true);
 }
 
+/* ---------- read aloud (text to speech) ----------
+   Uses the browser's built-in speech engine (Web Speech API), so it is free and
+   needs no account. Each reading section gets a Listen button; a player bar at
+   the bottom handles pause, previous/next section, stop, speed, and voice. Text
+   is spoken one sentence at a time, which avoids Chrome cutting off long speech
+   and lets pause pick up again from the current sentence. */
+function initReader(ch){
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) return;
+  const sections = $$('#overview, .entry');
+  if (!sections.length) return;
+
+  const clean = t => t.replace(/\s+/g, ' ')
+    .replace(/(\d)\s*[–—-]\s*(\d)/g, '$1 to $2')   // 1775–1787 -> 1775 to 1787
+    .replace(/\br\.\s/g, 'reigned ').trim();
+  const sentences = t => {
+    const out = [];
+    (clean(t).match(/[^.!?]+[.!?]+["'”)\]]*\s*|[^.!?]+$/g) || []).forEach(s => {
+      s = s.trim(); if (!s) return;
+      while (s.length > 220) { // split very long sentences at a comma or semicolon
+        let cut = Math.max(s.lastIndexOf(', ', 200), s.lastIndexOf('; ', 200));
+        if (cut < 60) cut = s.lastIndexOf(' ', 200);
+        out.push(s.slice(0, cut + 1)); s = s.slice(cut + 1).trim();
+      }
+      out.push(s);
+    });
+    return out;
+  };
+  // what gets read in a section: its title, its paragraphs, then its key points
+  function partsOf(sec){
+    const parts = [];
+    const h = $('h2', sec); if (h) parts.push({el: h, chunks: sentences(h.textContent + '.')});
+    $$('.prose p', sec).forEach(p => parts.push({el: p, chunks: sentences(p.textContent)}));
+    const kp = $$('.keypoints li', sec);
+    if (kp.length) parts.push({el: $('.keypoints', sec), chunks: ['Key points.', ...kp.flatMap(li => sentences(li.textContent))]});
+    return parts.filter(p => p.chunks.length);
+  }
+  const titleOf = sec => ($('h2', sec) || {}).textContent || '';
+
+  // player bar
+  const bar = el('div', {class: 'tts-bar', role: 'region', 'aria-label': 'Read aloud', hidden: ''});
+  const bPrev = el('button', {type: 'button', class: 'tts-btn', 'aria-label': 'Previous section', title: 'Previous section'}, '⏮');
+  const bPlay = el('button', {type: 'button', class: 'tts-btn tts-main', 'aria-label': 'Pause', title: 'Pause'}, '⏸');
+  const bNext = el('button', {type: 'button', class: 'tts-btn', 'aria-label': 'Next section', title: 'Next section'}, '⏭');
+  const now = el('div', {class: 'tts-now'}); const nowLabel = el('span', {class: 'tts-label'}, 'Reading'); const nowTitle = el('span', {class: 'tts-title'});
+  now.append(nowLabel, nowTitle);
+  const rate = el('select', {class: 'tts-rate', 'aria-label': 'Reading speed'});
+  [0.75, 1, 1.25, 1.5, 1.75, 2].forEach(r => { const o = el('option', {value: r}, r + '×'); rate.append(o); });
+  const voiceSel = el('select', {class: 'tts-voice', 'aria-label': 'Voice'});
+  const bStop = el('button', {type: 'button', class: 'tts-btn', 'aria-label': 'Stop reading', title: 'Stop'}, '✕');
+  bar.append(bPrev, bPlay, bNext, now, rate, voiceSel, bStop);
+  document.body.append(bar);
+
+  rate.value = String(store.get('apw.tts.rate', 1));
+  if (!rate.value) rate.value = '1';
+  let voices = [];
+  function loadVoices(){
+    voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    if (!voices.length) voices = synth.getVoices();
+    const saved = store.get('apw.tts.voice', '');
+    voiceSel.textContent = '';
+    voiceSel.append(el('option', {value: ''}, 'Default voice'));
+    voices.forEach(v => { const o = el('option', {value: v.name}, v.name.replace(/\s*\(.*\)$/, '') + (v.lang ? ' (' + v.lang + ')' : '')); if (v.name === saved) o.selected = true; voiceSel.append(o); });
+    voiceSel.hidden = voices.length < 2;
+  }
+  loadVoices();
+  if ('onvoiceschanged' in synth) synth.addEventListener('voiceschanged', loadVoices);
+
+  // reading state
+  const S = { sec: -1, parts: [], part: 0, chunk: 0, playing: false, token: 0, activeEl: null };
+  const listenBtns = [];
+  function mark(el){
+    if (S.activeEl) S.activeEl.classList.remove('tts-active');
+    S.activeEl = el;
+    if (!el) return;
+    el.classList.add('tts-active');
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight - 90) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  }
+  function paint(){
+    bar.hidden = S.sec < 0;
+    document.body.classList.toggle('tts-on', S.sec >= 0);
+    bPlay.textContent = S.playing ? '⏸' : '▶';
+    bPlay.setAttribute('aria-label', S.playing ? 'Pause' : 'Play'); bPlay.title = S.playing ? 'Pause' : 'Play';
+    nowLabel.textContent = S.playing ? 'Reading' : 'Paused';
+    nowTitle.textContent = S.sec >= 0 ? titleOf(sections[S.sec]) : '';
+    bPrev.disabled = S.sec <= 0; bNext.disabled = S.sec >= sections.length - 1;
+    listenBtns.forEach((b, i) => {
+      const on = i === S.sec && S.playing;
+      b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Pause' : (i === S.sec ? 'Resume' : 'Listen');
+      b.firstChild.textContent = on ? '⏸' : '▶';
+    });
+  }
+  function speak(){
+    const token = ++S.token;
+    while (S.part < S.parts.length && S.chunk >= S.parts[S.part].chunks.length) { S.part++; S.chunk = 0; }
+    if (S.part >= S.parts.length) { // section finished: move on to the next one
+      if (S.sec + 1 < sections.length) { load(S.sec + 1); return speak(); }
+      return stop();
+    }
+    const part = S.parts[S.part];
+    if (S.activeEl !== part.el) mark(part.el);
+    const u = new SpeechSynthesisUtterance(part.chunks[S.chunk]);
+    u.rate = Number(rate.value) || 1;
+    const v = voices.find(x => x.name === voiceSel.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    const advance = () => { if (token !== S.token || !S.playing) return; S.chunk++; speak(); };
+    u.onend = advance;
+    u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') return; advance(); };
+    synth.speak(u);
+  }
+  function load(i){ S.sec = i; S.parts = partsOf(sections[i]); S.part = 0; S.chunk = 0; paint(); }
+  function play(i){
+    synth.cancel();
+    if (i !== undefined && i !== S.sec) load(i);
+    S.playing = true; paint(); speak();
+  }
+  function pause(){ S.playing = false; S.token++; synth.cancel(); paint(); }
+  function stop(){ S.playing = false; S.token++; synth.cancel(); mark(null); S.sec = -1; paint(); }
+
+  bPlay.addEventListener('click', () => S.playing ? pause() : play());
+  bPrev.addEventListener('click', () => { if (S.sec > 0) play(S.sec - 1); });
+  bNext.addEventListener('click', () => { if (S.sec < sections.length - 1) play(S.sec + 1); });
+  bStop.addEventListener('click', stop);
+  // speed and voice changes take effect from the current sentence
+  rate.addEventListener('change', () => { store.set('apw.tts.rate', Number(rate.value)); if (S.playing) play(); });
+  voiceSel.addEventListener('change', () => { store.set('apw.tts.voice', voiceSel.value); if (S.playing) play(); });
+  window.addEventListener('pagehide', () => synth.cancel());
+
+  // a Listen button on each section
+  sections.forEach((sec, i) => {
+    const b = el('button', {type: 'button', class: 'listen', 'aria-pressed': 'false', title: 'Read this section aloud'});
+    b.append(el('span', {'aria-hidden': 'true'}, '▶'), el('span', {}, 'Listen'));
+    b.addEventListener('click', () => { if (S.sec === i && S.playing) pause(); else if (S.sec === i) play(); else play(i); });
+    listenBtns.push(b);
+    const head = $('.entry-head', sec);
+    if (head) { const review = $('.review', head); const wrap = el('div', {class: 'head-btns'}); review.before(wrap); wrap.append(b, review); }
+    else { const h = $('h2', sec); h.after(b); b.classList.add('listen-block'); }
+  });
+  paint();
+}
+
 /* ---------- tap a bold word for its definition ----------
    Bold words in the reading sections that match a key term become buttons.
    Tapping one opens a small box under the word with the term's definition. */
@@ -712,6 +853,7 @@ function initChapter(ch){
 
   initTerms(ch, data.terms);
   initTermPops(data.terms);
+  initReader(ch);
   initMatching(ch, data);
 
   const topicByKey = new Map(data.topics.map(t => [t[0], t]));

@@ -329,3 +329,30 @@ details.export ol{margin:.75rem 0 0;font-size:.85rem}
 .test-ver{font-weight:600;font-size:1.05rem;margin:0}
 .test-card .note{margin:.15rem 0 .75rem}
 .test-card a.btn{text-decoration:none;display:inline-block}
+
+/* read aloud */
+.head-btns{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.listen{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--sans);font-size:.85rem;padding:.35rem .75rem;border-radius:999px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.listen:hover{border-color:var(--c,var(--people))}
+.listen span:first-child{font-size:.7rem;color:var(--c,var(--people))}
+.listen[aria-pressed="true"]{border-color:var(--c,var(--people));background:var(--tint)}
+.listen-block{margin:0 0 1rem}
+.tts-active{background:var(--tint);box-shadow:0 0 0 .45rem var(--tint);border-radius:3px;transition:background .25s}
+.tts-bar{position:fixed;z-index:40;left:50%;bottom:1rem;transform:translateX(-50%);width:min(44rem,calc(100vw - 24px));display:flex;align-items:center;gap:.4rem;padding:.5rem .6rem;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);font-family:var(--sans)}
+.tts-btn{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:1rem;line-height:1;cursor:pointer}
+.tts-btn:hover:not(:disabled){border-color:var(--people)}
+.tts-btn:disabled{opacity:.35;cursor:default}
+.tts-main{width:2.8rem;height:2.8rem;background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.tts-now{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;padding:0 .3rem}
+.tts-label{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tts-title{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tts-rate,.tts-voice{flex:none;font:inherit;font-size:.85rem;padding:.35rem .4rem;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.tts-voice{max-width:10rem}
+body.tts-on main{padding-bottom:8rem}
+@media (max-width:600px){
+  .tts-bar{flex-wrap:wrap;bottom:.5rem;gap:.35rem}
+  .tts-now{order:-1;flex-basis:100%;padding:0 .2rem .2rem}
+  .tts-voice{max-width:none;flex:1 1 6rem}
+}
+@media print{.tts-bar,.listen{display:none!important}.tts-active{background:none;box-shadow:none}}
+@media (min-width:901px){.tts-bar{left:calc(50% + 8.5rem);width:min(44rem,calc(100vw - 17rem - 32px))}}

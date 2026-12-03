@@ -13,6 +13,8 @@ Each chapter has section summaries with key points and margin questions, compari
 
 In every chapter, bold words in the reading sections that match a key term are clickable and open the term's definition in place. A key term can list other forms of the word as a third item, such as `["Zionism", "definition", ["Zionist"]]`, so those forms link too.
 
+Every reading section also has a Listen button that reads it aloud with the browser's built-in text-to-speech (Web Speech API; free, no account). A player bar handles pause, previous and next section, stop, speed, and voice, highlights the paragraph being read, and continues into the next section. Speed and voice are remembered in the browser.
+
 ## Files
 
 - `assets/site.css`: shared styles, including light and dark themes

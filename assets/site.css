@@ -322,3 +322,10 @@ details.export ol{margin:.75rem 0 0;font-size:.85rem}
 .term-pop-close{position:absolute;top:.35rem;right:.4rem;width:1.8rem;height:1.8rem;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer}
 .term-pop-close:hover{background:var(--tint);color:var(--ink)}
 @media print{.term-pop{display:none!important}.term-link{text-decoration:none}}
+
+/* practice test downloads */
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.75rem;margin:1rem 0 1.5rem}
+.test-card{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:1rem 1.1rem;font-family:var(--sans)}
+.test-ver{font-weight:600;font-size:1.05rem;margin:0}
+.test-card .note{margin:.15rem 0 .75rem}
+.test-card a.btn{text-decoration:none;display:inline-block}

@@ -53,7 +53,23 @@ def build(num):
     if not ok and '--force' not in sys.argv:
         sys.exit('Quiz failed the answer-length check. Rewrite the flagged choices, or pass --force.')
 
-    tools_nav = [("timeline", "Timeline"), ("compare", "Comparison charts"), ("sources", "Primary sources"), ("saq", "Short answer practice"), ("bigpicture", "Big picture questions"), ("terms", "Key terms and flashcards"), ("quiz", "Quiz")]
+    # printable practice tests made by tools/build_tests.py, if any
+    versions = sorted(m.group(1) for f in os.listdir(os.path.join(ROOT, 'practice')) if os.path.isdir(os.path.join(ROOT, 'practice'))
+                      for m in [re.fullmatch(rf'ch{num}-test-([A-Z])\.pdf', f)] if m) if os.path.isdir(os.path.join(ROOT, 'practice')) else []
+    tests_html = ''
+    if versions:
+        cards = ''.join(f'''<div class="test-card"><p class="test-ver">Version {v}</p><p class="note">29 multiple choice, 7 short answer</p>
+      <div class="row"><a class="btn small" href="practice/ch{num}-test-{v}.pdf" target="_blank" rel="noopener">Test (PDF)</a><a class="btn ghost small" href="practice/ch{num}-test-{v}-key.pdf" target="_blank" rel="noopener">Answer key</a></div></div>''' for v in versions)
+        tests_html = f'''<section class="block" id="tests">
+  <h2>Practice tests</h2>
+  <p>Printable tests in the same format as the class unit tests: 29 multiple-choice questions (the last one about a textbook map) and 7 short-answer questions. Each version has different questions, so you can retake the test without remembering the answers. Take it timed, then grade it with the answer key, which gives the section of the reading each question comes from.</p>
+  <div class="tests">{cards}</div>
+</section>
+
+'''
+    tools_nav = [("timeline", "Timeline"), ("compare", "Comparison charts"), ("sources", "Primary sources"), ("saq", "Short answer practice"), ("bigpicture", "Big picture questions")]
+    if versions: tools_nav.append(("tests", "Practice tests"))
+    tools_nav += [("terms", "Key terms and flashcards"), ("quiz", "Quiz")]
 
     toc = ['<div class="toc-group" style="--c: var(--ink)"><p class="toc-group-name">Start here</p><ul><li><a href="#overview" data-id="overview">The big picture</a></li></ul></div>']
     for name, tok, g in GROUPS:
@@ -202,7 +218,7 @@ def build(num):
   {bigp}
 </section>
 
-<section class="block" id="terms">
+{tests_html}<section class="block" id="terms">
   <h2>Key terms</h2>
   <p class="note">Switch to Flashcards to drill them. Cards you mark "got it" are remembered in this browser.</p>
   <label class="sr-only" for="term-search">Search key terms</label>

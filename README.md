@@ -35,3 +35,11 @@ Chapter 8 onward is generated from Python content files, so new chapters match t
 2. Run `python3 tools/build_chapter.py N`. It writes `chN.html` and `assets/chN-data.js`, adds the chapter to every page's chapter switcher, and adds a card and data file to the hub.
 
 The build refuses to finish if multiple-choice answers give themselves away by length: a right answer much longer than the wrong ones, the right answer being the longest choice more than 35% of the time, or right answers averaging much longer than wrong ones. Check any data file with `python3 tools/quizcheck.py assets/ch7-data.js`. Chapters 6 and 7 were written before the builder, so edit their HTML and data files directly.
+
+## Practice tests
+
+Printable practice tests copy the format of the class unit tests: 29 multiple choice (the last one about a textbook map), 7 short answer, and an answer key with ANS, PTS, DIF, REF, OBJ, and BLM for each question and "Answer would ideally include" points for each short answer.
+
+1. Write `tools/chapters/chN_tests.py` with three versions (A, B, C) of different questions. Copy the Chapter 8 file as a starting point.
+2. Run `python3 tools/build_tests.py N`. It checks answer lengths, spreads the right answers evenly over a to d, and prints `practice/chN-test-{A,B,C}.pdf` and `-key.pdf` with headless Google Chrome.
+3. Run `python3 tools/build_chapter.py N` to add the "Practice tests" section to the chapter page.

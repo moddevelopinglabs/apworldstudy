@@ -13,7 +13,14 @@ Each chapter has section summaries with key points and margin questions, compari
 
 In every chapter, bold words in the reading sections that match a key term are clickable and open the term's definition in place. A key term can list other forms of the word as a third item, such as `["Zionism", "definition", ["Zionist"]]`, so those forms link too.
 
-Every reading section also has a Listen button that reads it aloud with the browser's built-in text-to-speech (Web Speech API; free, no account). A player bar handles pause, previous and next section, stop, speed, and voice, highlights the paragraph being read, and continues into the next section. Speed and voice are remembered in the browser.
+Every reading section also has a Listen button that reads it aloud, highlighting each word as it is spoken. The first Listen opens a popup on the page offering two voices:
+
+- **Natural AI voice** (optional): the open-source Kokoro model running in the browser (`assets/tts-worker.js`, loading `kokoro-js` from jsDelivr and the 8-bit model from Hugging Face, about 90 MB once, then cached). Word timing is estimated from each piece's audio length.
+- **Device voice**: the browser's built-in text-to-speech (Web Speech API), which reports each word as it is spoken.
+
+A player bar handles pause, previous and next section, stop, speed, voice type, and voice, and continues into the next section. Choices are remembered in the browser.
+
+`vercel.json` sends the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers so the page is cross-origin isolated, which lets the AI voice use several CPU threads (about three times faster). Anything loaded from another site must allow cross-origin requests (jsDelivr and Hugging Face do).
 
 ## Files
 

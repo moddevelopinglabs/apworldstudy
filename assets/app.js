@@ -446,45 +446,205 @@ function initTerms(ch, TERMS){
 }
 
 /* ---------- read aloud (text to speech) ----------
-   Uses the browser's built-in speech engine (Web Speech API), so it is free and
-   needs no account. Each reading section gets a Listen button; a player bar at
-   the bottom handles pause, previous/next section, stop, speed, and voice. Text
-   is spoken one sentence at a time, which avoids Chrome cutting off long speech
-   and lets pause pick up again from the current sentence. */
+   Two voices:
+   - Device voice: the browser's built-in speech (Web Speech API). Starts instantly.
+   - Natural AI voice (optional): the open-source Kokoro model, run in the browser
+     by assets/tts-worker.js. Downloads once (about 90 MB), then works offline.
+   The first Listen asks which one to use in a popup on the page; the choice is
+   remembered and can be changed from the player bar.
+   Read-along follows word by word: paragraphs are split into word spans, and the
+   word being spoken is highlighted. Device voices report each word as they say
+   it; for the AI voice (which doesn't), word timing is estimated from the length
+   of the sentence's audio and of each word. */
 function initReader(ch){
-  const synth = window.speechSynthesis;
-  if (!synth || !window.SpeechSynthesisUtterance) return;
   const sections = $$('#overview, .entry');
   if (!sections.length) return;
+  const synth = window.speechSynthesis;
+  const hasDevice = !!(synth && window.SpeechSynthesisUtterance);
+  const canNatural = typeof Worker !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext) && typeof WebAssembly === 'object';
+  if (!hasDevice && !canNatural) return;
 
-  const clean = t => t.replace(/\s+/g, ' ')
-    .replace(/(\d)\s*[–—-]\s*(\d)/g, '$1 to $2')   // 1775–1787 -> 1775 to 1787
-    .replace(/\br\.\s/g, 'reigned ').trim();
-  const sentences = t => {
-    const out = [];
-    (clean(t).match(/[^.!?]+[.!?]+["'”)\]]*\s*|[^.!?]+$/g) || []).forEach(s => {
-      s = s.trim(); if (!s) return;
-      while (s.length > 220) { // split very long sentences at a comma or semicolon
-        let cut = Math.max(s.lastIndexOf(', ', 200), s.lastIndexOf('; ', 200));
-        if (cut < 60) cut = s.lastIndexOf(' ', 200);
-        out.push(s.slice(0, cut + 1)); s = s.slice(cut + 1).trim();
-      }
-      out.push(s);
+  /* ---- words and sentences ---- */
+  const speakForm = t => t.replace(/(\d)[–—-](\d)/g, '$1 to $2').replace(/^(\(?)r\.$/, '$1reigned');
+  const ENDS = /[.!?]["'”’)\]]*$/;
+  const ABBR = /^\(?(?:[A-Z]\.)+$/; // U.S. and the like don't end a sentence
+  function wrapWords(el){
+    if (el._words) return el._words;
+    const nodes = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) if (walk.currentNode.nodeValue.trim()) nodes.push(walk.currentNode);
+    const words = [];
+    nodes.forEach(n => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { frag.append(tok); return; }
+        const w = el.ownerDocument.createElement('span'); w.className = 'w'; w.textContent = tok;
+        frag.append(w); words.push(w);
+      });
+      n.replaceWith(frag);
     });
+    return (el._words = words);
+  }
+  // group word spans into sentences: spoken text, where each word starts in it, and timing weights
+  function sentencesOf(words, closeWithPeriod){
+    const out = []; let cur = [];
+    const flush = () => {
+      if (!cur.length) return;
+      let text = '', starts = [], weights = [];
+      cur.forEach((w, i) => {
+        let s = speakForm(w.textContent);
+        if (closeWithPeriod && i === cur.length - 1 && !ENDS.test(s)) s += '.';
+        starts.push(text.length); text += s + ' ';
+        weights.push(s.replace(/[^\w]/g, '').length + 2 + (/[,;:]$/.test(s) ? 4 : 0) + (ENDS.test(s) ? 6 : 0));
+      });
+      out.push({words: cur, text: text.trim(), starts, weights});
+      cur = [];
+    };
+    let len = 0;
+    words.forEach(w => {
+      cur.push(w); const t = w.textContent; len += t.length + 1;
+      // end at a sentence's end, or at a comma once a piece is long: shorter pieces let the AI voice start sooner
+      if ((ENDS.test(t) && !ABBR.test(t) && !/^\(?r\.$/.test(t)) || (len > 110 && /[,;:]$/.test(t))) { flush(); len = 0; }
+    });
+    flush();
     return out;
-  };
-  // what gets read in a section: its title, its paragraphs, then its key points
+  }
+  // what a section reads: its title, its paragraphs, then its key points
   function partsOf(sec){
     const parts = [];
-    const h = $('h2', sec); if (h) parts.push({el: h, chunks: sentences(h.textContent + '.')});
-    $$('.prose p', sec).forEach(p => parts.push({el: p, chunks: sentences(p.textContent)}));
+    const h = $('h2', sec); if (h) parts.push({el: h, sents: sentencesOf(wrapWords(h), true)});
+    $$('.prose p', sec).forEach(p => parts.push({el: p, sents: sentencesOf(wrapWords(p))}));
     const kp = $$('.keypoints li', sec);
-    if (kp.length) parts.push({el: $('.keypoints', sec), chunks: ['Key points.', ...kp.flatMap(li => sentences(li.textContent))]});
-    return parts.filter(p => p.chunks.length);
+    if (kp.length) {
+      const sents = [{words: [], text: 'Key points.', starts: [], weights: []}];
+      kp.forEach(li => sents.push(...sentencesOf(wrapWords(li), true)));
+      parts.push({el: $('.keypoints', sec), sents});
+    }
+    return parts.filter(p => p.sents.length);
   }
   const titleOf = sec => ($('h2', sec) || {}).textContent || '';
 
-  // player bar
+  /* ---- device voice ---- */
+  let deviceVoices = [];
+  function loadDeviceVoices(){
+    if (!hasDevice) return;
+    deviceVoices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    if (!deviceVoices.length) deviceVoices = synth.getVoices();
+    if (engineName() === 'device') fillVoices();
+  }
+  const device = {
+    token: 0,
+    speak(sent, from, cb){
+      const token = ++this.token;
+      const base = sent.starts[from] || 0;
+      const u = new SpeechSynthesisUtterance(sent.text.slice(base));
+      u.rate = Number(rate.value) || 1;
+      const v = deviceVoices.find(x => x.name === store.get('apw.tts.voice', '')); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      let gotBoundary = false, timer = null, t0 = 0;
+      const at = ci => { let i = from; while (i + 1 < sent.starts.length && sent.starts[i + 1] <= ci) i++; return i; };
+      u.onboundary = e => { if (token !== this.token || e.name === 'sentence') return; gotBoundary = true; clearInterval(timer); cb.word(at(base + e.charIndex)); };
+      u.onstart = () => {
+        if (token !== this.token) return;
+        t0 = performance.now(); cb.word(from);
+        // some voices (often online ones) never report words: estimate from speaking speed
+        timer = setInterval(() => {
+          if (gotBoundary || token !== this.token) return clearInterval(timer);
+          const chars = (performance.now() - t0) / 1000 * 14.5 * u.rate;
+          cb.word(at(base + chars));
+        }, 90);
+      };
+      const done = () => { clearInterval(timer); if (token === this.token) cb.end(); };
+      u.onend = done;
+      u.onerror = e => { clearInterval(timer); if (e.error === 'interrupted' || e.error === 'canceled') return; if (token === this.token) cb.end(); };
+      synth.speak(u);
+    },
+    pause(){ this.token++; synth.cancel(); },  // resumes from the current word (see play)
+    stop(){ this.token++; synth.cancel(); },
+    canResumeInPlace: false,
+  };
+
+  /* ---- natural AI voice ---- */
+  const KOKORO_VOICES = [['af_heart','Heart','US'],['af_bella','Bella','US'],['af_nicole','Nicole','US'],['af_sarah','Sarah','US'],['af_sky','Sky','US'],['af_nova','Nova','US'],['af_river','River','US'],['af_jessica','Jessica','US'],['am_michael','Michael','US'],['am_adam','Adam','US'],['am_eric','Eric','US'],['am_liam','Liam','US'],['am_onyx','Onyx','US'],['am_puck','Puck','US'],['am_fenrir','Fenrir','US'],['bf_emma','Emma','UK'],['bf_isabella','Isabella','UK'],['bf_alice','Alice','UK'],['bf_lily','Lily','UK'],['bm_george','George','UK'],['bm_fable','Fable','UK'],['bm_lewis','Lewis','UK'],['bm_daniel','Daniel','UK']];
+  const natural = {
+    worker: null, ready: false, loading: null, ctx: null, src: null, seq: 0, cache: new Map(), pending: new Map(), raf: 0, error: null,
+    progress: new Map(), onProgress: null,
+    ensureCtx(){ // must first run during a click so browsers allow sound
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); }
+      if (this.ctx.state === 'suspended' && !this.paused) this.ctx.resume();
+    },
+    start(){
+      if (this.loading) return this.loading;
+      this.worker = new Worker('assets/tts-worker.js', {type: 'module'});
+      this.loading = new Promise((ok, fail) => {
+        this.worker.onmessage = ({data}) => {
+          if (data.type === 'progress') {
+            if (data.file && data.total) this.progress.set(data.file, [data.loaded || 0, data.total]);
+            if (data.file && data.status === 'done' && this.progress.has(data.file)) { const [, t] = this.progress.get(data.file); this.progress.set(data.file, [t, t]); }
+            if (this.onProgress) this.onProgress();
+          } else if (data.type === 'ready') { this.ready = true; ok(); }
+          else if (data.type === 'audio') { const p = this.pending.get(data.id); if (p) { this.pending.delete(data.id); p.ok(data); } }
+          else if (data.type === 'error') {
+            if (data.id != null) { const p = this.pending.get(data.id); if (p) { this.pending.delete(data.id); p.fail(new Error(data.message)); } }
+            else { this.error = data.message; this.loading = null; fail(new Error(data.message)); }
+          }
+        };
+        this.worker.onerror = e => { this.error = e.message || 'The voice model could not start.'; this.loading = null; fail(new Error(this.error)); };
+      });
+      this.worker.postMessage({type: 'load'});
+      return this.loading;
+    },
+    bytes(){ let l = 0, t = 0; this.progress.forEach(([a, b]) => { l += a; t += b; }); return [l, t]; },
+    gen(text){
+      const voice = store.get('apw.tts.kvoice', 'af_heart'), speed = Number(rate.value) || 1, key = voice + '|' + speed + '|' + text;
+      if (!this.cache.has(key)) {
+        const id = ++this.seq;
+        const p = new Promise((ok, fail) => this.pending.set(id, {ok, fail}));
+        this.worker.postMessage({type: 'gen', id, text, voice, speed});
+        this.cache.set(key, p);
+        if (this.cache.size > 12) this.cache.delete(this.cache.keys().next().value);
+      }
+      return this.cache.get(key);
+    },
+    prefetch(sent){ if (this.ready && sent && sent.text) this.gen(sent.text); },
+    speak(sent, from, cb){
+      const token = ++this.seq; this.cur = token; this.paused = false;
+      cancelAnimationFrame(this.raf);
+      status('Generating…');
+      this.gen(sent.text).then(({pcm, sr}) => {
+        if (this.cur !== token) return;
+        status('');
+        this.ensureCtx();
+        const buf = this.ctx.createBuffer(1, pcm.length, sr); buf.copyToChannel(pcm, 0);
+        const src = this.ctx.createBufferSource(); src.buffer = buf; src.connect(this.ctx.destination);
+        this.src = src;
+        const total = sent.weights.reduce((a, b) => a + b, 0) || 1, cum = [];
+        sent.weights.reduce((a, w, i) => (cum[i] = a + w, a + w), 0);
+        const t0 = this.ctx.currentTime, dur = buf.duration * 0.97; // a little silence trails the audio
+        const tick = () => {
+          if (this.cur !== token) return;
+          const f = Math.min(1, (this.ctx.currentTime - t0) / dur) * total;
+          let i = 0; while (i < cum.length - 1 && cum[i] < f) i++;
+          if (sent.words.length) cb.word(i);
+          this.raf = requestAnimationFrame(tick);
+        };
+        src.onended = () => { if (this.cur !== token) return; cancelAnimationFrame(this.raf); cb.end(); };
+        src.start(); tick();
+      }).catch(e => { if (this.cur !== token) return; status(''); cb.fail(e); });
+    },
+    pause(){ this.paused = true; if (this.ctx) this.ctx.suspend(); },
+    resume(){ this.paused = false; if (this.ctx) this.ctx.resume(); },
+    stop(){ this.cur = ++this.seq; this.paused = false; cancelAnimationFrame(this.raf); try { this.src && this.src.stop(); } catch (e) {} this.src = null; if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+    canResumeInPlace: true,
+  };
+
+  const engineName = () => {
+    const pick = store.get('apw.tts.engine', '');
+    if (pick === 'natural' && canNatural) return natural.ready ? 'natural' : (hasDevice ? 'device' : 'natural');
+    return hasDevice ? 'device' : 'natural';
+  };
+  const engine = () => engineName() === 'natural' ? natural : device;
+
+  /* ---- player bar ---- */
   const bar = el('div', {class: 'tts-bar', role: 'region', 'aria-label': 'Read aloud', hidden: ''});
   const bPrev = el('button', {type: 'button', class: 'tts-btn', 'aria-label': 'Previous section', title: 'Previous section'}, '⏮');
   const bPlay = el('button', {type: 'button', class: 'tts-btn tts-main', 'aria-label': 'Pause', title: 'Pause'}, '⏸');
@@ -492,44 +652,60 @@ function initReader(ch){
   const now = el('div', {class: 'tts-now'}); const nowLabel = el('span', {class: 'tts-label'}, 'Reading'); const nowTitle = el('span', {class: 'tts-title'});
   now.append(nowLabel, nowTitle);
   const rate = el('select', {class: 'tts-rate', 'aria-label': 'Reading speed'});
-  [0.75, 1, 1.25, 1.5, 1.75, 2].forEach(r => { const o = el('option', {value: r}, r + '×'); rate.append(o); });
+  [0.75, 1, 1.25, 1.5, 1.75, 2].forEach(r => rate.append(el('option', {value: r}, r + '×')));
+  rate.value = String(store.get('apw.tts.rate', 1)); if (!rate.value) rate.value = '1';
+  const engineSel = el('select', {class: 'tts-engine', 'aria-label': 'Voice type'});
+  engineSel.append(el('option', {value: 'natural'}, 'AI voice'), el('option', {value: 'device'}, 'Device voice'));
+  if (!canNatural) engineSel.hidden = true;
   const voiceSel = el('select', {class: 'tts-voice', 'aria-label': 'Voice'});
   const bStop = el('button', {type: 'button', class: 'tts-btn', 'aria-label': 'Stop reading', title: 'Stop'}, '✕');
-  bar.append(bPrev, bPlay, bNext, now, rate, voiceSel, bStop);
+  bar.append(bPrev, bPlay, bNext, now, rate, engineSel, voiceSel, bStop);
   document.body.append(bar);
-
-  rate.value = String(store.get('apw.tts.rate', 1));
-  if (!rate.value) rate.value = '1';
-  let voices = [];
-  function loadVoices(){
-    voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
-    if (!voices.length) voices = synth.getVoices();
-    const saved = store.get('apw.tts.voice', '');
-    voiceSel.textContent = '';
-    voiceSel.append(el('option', {value: ''}, 'Default voice'));
-    voices.forEach(v => { const o = el('option', {value: v.name}, v.name.replace(/\s*\(.*\)$/, '') + (v.lang ? ' (' + v.lang + ')' : '')); if (v.name === saved) o.selected = true; voiceSel.append(o); });
-    voiceSel.hidden = voices.length < 2;
+  let statusText = '';
+  function status(t){ statusText = t; paint(); }
+  function barProgress(){
+    if (S.sec < 0 || natural.ready) return;
+    const [a, b] = natural.bytes();
+    status(b && a < b ? 'Loading AI voice ' + Math.floor(a / b * 100) + '%' : 'Loading AI voice…');
   }
-  loadVoices();
-  if ('onvoiceschanged' in synth) synth.addEventListener('voiceschanged', loadVoices);
 
-  // reading state
-  const S = { sec: -1, parts: [], part: 0, chunk: 0, playing: false, token: 0, activeEl: null };
+  function fillVoices(){
+    voiceSel.textContent = '';
+    if (engineName() === 'natural') {
+      const saved = store.get('apw.tts.kvoice', 'af_heart');
+      KOKORO_VOICES.forEach(([id, name, where]) => { const o = el('option', {value: id}, name + ' (' + where + ')'); if (id === saved) o.selected = true; voiceSel.append(o); });
+      voiceSel.hidden = false;
+    } else {
+      const saved = store.get('apw.tts.voice', '');
+      voiceSel.append(el('option', {value: ''}, 'Default voice'));
+      deviceVoices.forEach(v => { const o = el('option', {value: v.name}, v.name.replace(/\s*\(.*\)$/, '') + (v.lang ? ' (' + v.lang + ')' : '')); if (v.name === saved) o.selected = true; voiceSel.append(o); });
+      voiceSel.hidden = deviceVoices.length < 2;
+    }
+    engineSel.value = engineName();
+  }
+  if (hasDevice) { loadDeviceVoices(); if ('onvoiceschanged' in synth) synth.addEventListener('voiceschanged', loadDeviceVoices); }
+  fillVoices();
+
+  /* ---- reading state ---- */
+  const S = { sec: -1, parts: [], part: 0, sent: 0, word: 0, playing: false, wordEl: null, followPausedUntil: 0, eng: null };
   const listenBtns = [];
-  function mark(el){
-    if (S.activeEl) S.activeEl.classList.remove('tts-active');
-    S.activeEl = el;
-    if (!el) return;
-    el.classList.add('tts-active');
-    const r = el.getBoundingClientRect();
-    if (r.top < 70 || r.bottom > innerHeight - 90) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  ['wheel', 'touchmove'].forEach(ev => window.addEventListener(ev, () => { if (S.playing) S.followPausedUntil = Date.now() + 5000; }, {passive: true}));
+  function highlight(w){
+    if (S.wordEl === w) return;
+    if (S.wordEl) S.wordEl.classList.remove('tts-word');
+    S.wordEl = w;
+    if (!w) return;
+    w.classList.add('tts-word');
+    if (Date.now() < S.followPausedUntil) return;
+    const r = w.getBoundingClientRect();
+    if (r.top < 90 || r.bottom > innerHeight - 150) w.scrollIntoView({block: 'center', behavior: 'smooth'});
   }
   function paint(){
     bar.hidden = S.sec < 0;
     document.body.classList.toggle('tts-on', S.sec >= 0);
     bPlay.textContent = S.playing ? '⏸' : '▶';
     bPlay.setAttribute('aria-label', S.playing ? 'Pause' : 'Play'); bPlay.title = S.playing ? 'Pause' : 'Play';
-    nowLabel.textContent = S.playing ? 'Reading' : 'Paused';
+    nowLabel.textContent = statusText || (S.playing ? 'Reading' : 'Paused');
     nowTitle.textContent = S.sec >= 0 ? titleOf(sections[S.sec]) : '';
     bPrev.disabled = S.sec <= 0; bNext.disabled = S.sec >= sections.length - 1;
     listenBtns.forEach((b, i) => {
@@ -538,46 +714,153 @@ function initReader(ch){
       b.firstChild.textContent = on ? '⏸' : '▶';
     });
   }
-  function speak(){
-    const token = ++S.token;
-    while (S.part < S.parts.length && S.chunk >= S.parts[S.part].chunks.length) { S.part++; S.chunk = 0; }
-    if (S.part >= S.parts.length) { // section finished: move on to the next one
-      if (S.sec + 1 < sections.length) { load(S.sec + 1); return speak(); }
-      return stop();
+  function cursor(){
+    while (S.part < S.parts.length && S.sent >= S.parts[S.part].sents.length) { S.part++; S.sent = 0; }
+    return S.part < S.parts.length ? S.parts[S.part].sents[S.sent] : null;
+  }
+  function upcoming(n){ // the next few pieces after the current one, so the AI voice can generate ahead
+    const out = []; let p = S.part, s = S.sent;
+    while (out.length < n) {
+      s++;
+      while (p < S.parts.length && s >= S.parts[p].sents.length) { p++; s = 0; }
+      if (p >= S.parts.length) break;
+      out.push(S.parts[p].sents[s]);
     }
-    const part = S.parts[S.part];
-    if (S.activeEl !== part.el) mark(part.el);
-    const u = new SpeechSynthesisUtterance(part.chunks[S.chunk]);
-    u.rate = Number(rate.value) || 1;
-    const v = voices.find(x => x.name === voiceSel.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
-    const advance = () => { if (token !== S.token || !S.playing) return; S.chunk++; speak(); };
-    u.onend = advance;
-    u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') return; advance(); };
-    synth.speak(u);
+    return out;
   }
-  function load(i){ S.sec = i; S.parts = partsOf(sections[i]); S.part = 0; S.chunk = 0; paint(); }
+  function speakNow(){
+    let sent = cursor();
+    if (!sent) { // section finished: go on to the next one
+      if (S.sec + 1 < sections.length) { load(S.sec + 1); sent = cursor(); }
+      if (!sent) return stop();
+    }
+    const eng = engine(); S.eng = eng;
+    if (!sent.words.length) highlight(null);
+    eng.speak(sent, S.word, {
+      word: i => { S.word = i; highlight(sent.words[i]); },
+      end: () => { S.sent++; S.word = 0; if (S.playing) speakNow(); },
+      fail: e => { // AI voice failed on this sentence: read it with the device voice instead
+        if (hasDevice) { device.speak(sent, S.word, {word: i => { S.word = i; highlight(sent.words[i]); }, end: () => { S.sent++; S.word = 0; if (S.playing) speakNow(); }}); }
+        else stop();
+      },
+    });
+    if (eng === natural) upcoming(3).forEach(x => natural.prefetch(x));
+  }
+  function load(i){ S.sec = i; S.parts = partsOf(sections[i]); S.part = 0; S.sent = 0; S.word = 0; paint(); }
+  function halt(){ if (S.eng) S.eng.stop(); device.stop(); natural.stop(); }
   function play(i){
-    synth.cancel();
-    if (i !== undefined && i !== S.sec) load(i);
-    S.playing = true; paint(); speak();
+    if (canNatural && store.get('apw.tts.engine', '') === 'natural') natural.ensureCtx();
+    if (i !== undefined && i !== S.sec) { halt(); load(i); }
+    else if (S.eng && S.eng.canResumeInPlace && natural.paused && S.eng === engine()) { S.playing = true; natural.resume(); paint(); return; }
+    else halt();
+    S.playing = true; paint(); speakNow();
   }
-  function pause(){ S.playing = false; S.token++; synth.cancel(); paint(); }
-  function stop(){ S.playing = false; S.token++; synth.cancel(); mark(null); S.sec = -1; paint(); }
+  function pause(){ S.playing = false; if (S.waiting) { paint(); return; } if (S.eng === natural) natural.pause(); else device.pause(); paint(); }
+  function stop(){ S.playing = false; halt(); highlight(null); S.sec = -1; status(''); }
 
   bPlay.addEventListener('click', () => S.playing ? pause() : play());
   bPrev.addEventListener('click', () => { if (S.sec > 0) play(S.sec - 1); });
   bNext.addEventListener('click', () => { if (S.sec < sections.length - 1) play(S.sec + 1); });
   bStop.addEventListener('click', stop);
-  // speed and voice changes take effect from the current sentence
-  rate.addEventListener('change', () => { store.set('apw.tts.rate', Number(rate.value)); if (S.playing) play(); });
-  voiceSel.addEventListener('change', () => { store.set('apw.tts.voice', voiceSel.value); if (S.playing) play(); });
-  window.addEventListener('pagehide', () => synth.cancel());
+  const restartSentence = () => { if (S.playing) { halt(); speakNow(); } };
+  rate.addEventListener('change', () => { store.set('apw.tts.rate', Number(rate.value)); restartSentence(); });
+  voiceSel.addEventListener('change', () => { store.set(engineName() === 'natural' ? 'apw.tts.kvoice' : 'apw.tts.voice', voiceSel.value); restartSentence(); });
+  engineSel.addEventListener('change', () => {
+    if (engineSel.value === 'natural' && !natural.ready) { engineSel.value = engineName(); return chooser(true); }
+    store.set('apw.tts.engine', engineSel.value); fillVoices(); restartSentence();
+  });
+  window.addEventListener('pagehide', halt);
+
+  /* ---- first-time choice popup (on the page, not a browser dialog) ---- */
+  const back = el('div', {class: 'tts-modal-back', hidden: ''});
+  const modal = el('div', {class: 'tts-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tts-modal-h'});
+  back.append(modal); document.body.append(back);
+  let afterChoice = null;
+  function chooser(fromSwitch, then){
+    afterChoice = then || null;
+    modal.textContent = '';
+    modal.append(el('h2', {id: 'tts-modal-h'}, 'Choose a reading voice'));
+    const grid = el('div', {class: 'tts-choices'});
+    const ai = el('div', {class: 'tts-choice'});
+    ai.append(el('p', {class: 'tts-choice-title'}, 'Natural AI voice'),
+      el('p', {}, 'Sounds like a real person. Downloads a voice model once (about 90 MB), then works offline. It runs on your device, so it is best on a laptop or a newer phone.'));
+    const bAi = el('button', {type: 'button', class: 'btn'}, 'Download AI voice');
+    ai.append(bAi);
+    const dv = el('div', {class: 'tts-choice'});
+    dv.append(el('p', {class: 'tts-choice-title'}, 'Device voice'), el('p', {}, 'Starts right away with your browser’s built-in voice. Nothing to download.'));
+    const bDv = el('button', {type: 'button', class: 'btn ghost'}, 'Use device voice');
+    dv.append(bDv);
+    if (!hasDevice) dv.hidden = true;
+    grid.append(ai, dv);
+    const foot = el('p', {class: 'note'}, 'You can switch anytime from the player bar at the bottom of the page.');
+    const bCancel = el('button', {type: 'button', class: 'tts-modal-x', 'aria-label': 'Close'}, '×');
+    modal.append(bCancel, grid, foot);
+    bAi.addEventListener('click', () => { natural.ensureCtx(); downloading(); });
+    bDv.addEventListener('click', () => { store.set('apw.tts.engine', 'device'); fillVoices(); closeChooser(true); });
+    bCancel.addEventListener('click', () => closeChooser(false));
+    back.hidden = false; document.body.classList.add('tts-modal-open');
+    if (natural.loading) downloading(); else bAi.focus();
+  }
+  function downloading(){
+    modal.textContent = '';
+    modal.append(el('h2', {id: 'tts-modal-h'}, 'Downloading the AI voice'));
+    const msg = el('p', {}, 'Getting ready…');
+    const meter = el('div', {class: 'meter tts-meter'}); const fill = el('span'); meter.append(fill);
+    const note = el('p', {class: 'note'}, 'This happens once. Your browser keeps the voice for next time.');
+    const row = el('div', {class: 'row'});
+    const bMeanwhile = el('button', {type: 'button', class: 'btn ghost small'}, 'Read with device voice while it downloads');
+    if (!hasDevice) bMeanwhile.hidden = true;
+    row.append(bMeanwhile);
+    modal.append(msg, meter, note, row);
+    const mb = n => (n / 1048576).toFixed(0);
+    natural.onProgress = () => {
+      const [l, t] = natural.bytes();
+      if (t) { fill.style.width = Math.min(100, l / t * 100) + '%'; msg.textContent = 'Downloading voice model: ' + mb(l) + ' of ' + mb(t) + ' MB'; }
+      if (t && l >= t) msg.textContent = 'Starting the voice…';
+      barProgress();
+    };
+    bMeanwhile.addEventListener('click', () => { closeChooser(true); });
+    const wasLoading = !!natural.loading;
+    natural.start().then(() => {
+      store.set('apw.tts.engine', 'natural'); fillVoices();
+      status('');
+      if (!back.hidden) closeChooser(true);
+      else if (S.playing && S.eng === device) { device.stop(); speakNow(); } // switch to the AI voice at the current sentence
+    }, e => {
+      msg.textContent = 'The AI voice couldn’t be downloaded (' + e.message + '). You can use the device voice instead.';
+      fill.style.width = '0%'; status('');
+      if (hasDevice) { store.set('apw.tts.engine', 'device'); fillVoices(); bMeanwhile.textContent = 'Use device voice'; }
+    });
+    if (!wasLoading) natural.onProgress();
+  }
+  function closeChooser(go){
+    back.hidden = true; document.body.classList.remove('tts-modal-open');
+    const then = afterChoice; afterChoice = null;
+    if (go && then) then();
+  }
+  back.addEventListener('click', e => { if (e.target === back) closeChooser(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !back.hidden) closeChooser(false); });
 
   // a Listen button on each section
   sections.forEach((sec, i) => {
     const b = el('button', {type: 'button', class: 'listen', 'aria-pressed': 'false', title: 'Read this section aloud'});
     b.append(el('span', {'aria-hidden': 'true'}, '▶'), el('span', {}, 'Listen'));
-    b.addEventListener('click', () => { if (S.sec === i && S.playing) pause(); else if (S.sec === i) play(); else play(i); });
+    b.addEventListener('click', () => {
+      const go = () => { if (S.sec === i && S.playing) pause(); else if (S.sec === i) play(); else play(i); };
+      const pick = store.get('apw.tts.engine', '');
+      if (canNatural && !pick) return chooser(false, go); // first time: ask which voice
+      if (pick === 'natural' && canNatural && !natural.ready) {
+        // the AI voice was chosen before: wait for it to load (usually from the browser's saved copy)
+        if (S.sec === i && S.playing) return pause();
+        natural.ensureCtx();
+        if (S.sec !== i) { halt(); load(i); }
+        S.playing = true; S.waiting = true; natural.onProgress = barProgress; barProgress(); paint();
+        natural.start().then(() => { S.waiting = false; fillVoices(); status(''); if (S.playing) speakNow(); },
+          () => { S.waiting = false; store.set('apw.tts.engine', hasDevice ? 'device' : ''); fillVoices(); status(''); if (S.playing && hasDevice) speakNow(); });
+        return;
+      }
+      go();
+    });
     listenBtns.push(b);
     const head = $('.entry-head', sec);
     if (head) { const review = $('.review', head); const wrap = el('div', {class: 'head-btns'}); review.before(wrap); wrap.append(b, review); }

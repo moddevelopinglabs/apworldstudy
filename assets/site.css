@@ -356,3 +356,28 @@ body.tts-on main{padding-bottom:8rem}
 }
 @media print{.tts-bar,.listen{display:none!important}.tts-active{background:none;box-shadow:none}}
 @media (min-width:901px){.tts-bar{left:calc(50% + 8.5rem);width:min(44rem,calc(100vw - 17rem - 32px))}}
+
+/* read-along: the word being spoken */
+:root{--hl:#FFE074;--hl-ink:#1B2A2F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hl:#806A1C;--hl-ink:#F4F6F5}}
+:root[data-theme="dark"]{--hl:#806A1C;--hl-ink:#F4F6F5}
+.w.tts-word{background:var(--hl);color:var(--hl-ink);border-radius:3px;box-shadow:0 0 0 2px var(--hl);transition:background .08s}
+.tts-engine{flex:none;font:inherit;font-size:.85rem;padding:.35rem .4rem;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+
+/* voice choice popup (on the page instead of a browser dialog) */
+body.tts-modal-open{overflow:hidden}
+.tts-modal-back{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,16,18,.55)}
+.tts-modal-back[hidden]{display:none}
+.tts-modal{position:relative;width:min(36rem,100%);max-height:calc(100vh - 24px);overflow:auto;padding:1.4rem 1.5rem 1.2rem;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:var(--sans)}
+.tts-modal h2{font-family:var(--serif);font-size:1.4rem;margin:0 2rem .9rem 0}
+.tts-modal p{margin:0 0 .75rem;line-height:1.5}
+.tts-choices{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.5rem}
+.tts-choice{display:flex;flex-direction:column;padding:1rem;border:1.5px solid var(--rule);border-radius:12px;background:var(--paper)}
+.tts-choice p{font-size:.9rem;color:var(--muted)}
+.tts-choice .tts-choice-title{font-size:1.02rem;font-weight:600;color:var(--ink);margin-bottom:.35rem}
+.tts-choice .btn{margin-top:auto;align-self:flex-start}
+.tts-modal-x{position:absolute;top:.6rem;right:.6rem;width:2rem;height:2rem;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:1.4rem;line-height:1;cursor:pointer}
+.tts-modal-x:hover{background:var(--tint);color:var(--ink)}
+.tts-meter{height:8px;border-radius:4px;margin:.25rem 0 .9rem}
+.tts-meter span{background:var(--people);transition:width .2s}
+@media (max-width:600px){.tts-choices{grid-template-columns:1fr}.tts-engine{flex:1 1 6rem}}

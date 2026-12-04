@@ -4,8 +4,8 @@
 
 A question is flagged when its right answer is much longer than every wrong
 choice. The whole quiz fails if any question is flagged, if the right answer
-is the longest choice much more often than chance (25%), or if right answers
-are on average much longer or shorter than wrong ones.
+is the longest choice much more often than chance (25%) or almost never, or if
+right answers are on average much longer or shorter than wrong ones.
 """
 import json, re, sys
 
@@ -31,6 +31,8 @@ def check_quiz(questions):
         ok = False; lines.append(f'{len(flagged)} questions where the right answer stands out by length:'); lines += flagged
     if longest / n > 0.35:
         ok = False; lines.append('The right answer is the longest choice too often (limit 35%).')
+    if n >= 20 and longest / n < 0.12:
+        ok = False; lines.append('The right answer is almost never the longest choice (under 12%), which gives it away the other way.')
     if shortest / n > 0.45:
         ok = False; lines.append('The right answer is the shortest choice too often (limit 45%).')
     if not 0.85 <= avg <= 1.15:

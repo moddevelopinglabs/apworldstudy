@@ -8,8 +8,9 @@ Study guides for *Ways of the World* (Chapters 6 to 8, 1450 to 1900). Plain HTML
 - `ch6.html`: Chapter 6, Commerce and Consequence
 - `ch7.html`: Chapter 7, Cultural Transformations: Religion and Science
 - `ch8.html`: Chapter 8, Atlantic Revolutions, Global Echoes
+- `ch9.html`: Chapter 9, Revolutions of Industrialization
 
-Each chapter has section summaries with key points and margin questions, comparison charts, SAQ and written practice with scoring guides, a searchable key terms list with flashcards, and a quiz. Chapters 7 and 8 also have a timeline and a primary sources section. Chapter 8's quiz section also has a matching game (people, groups, ideas and documents, places, and key terms); add a `MATCH` list to a chapter's `chN_quiz.py` to give another chapter one.
+Each chapter has section summaries with key points and margin questions, comparison charts, SAQ and written practice with scoring guides, a searchable key terms list with flashcards, and a quiz. Chapters 7 through 9 also have a timeline and a primary sources section. Chapters 8 and 9 also have a matching game in the quiz section (people, groups, ideas, places, and key terms) and printable practice tests; add a `MATCH` list to a chapter's `chN_quiz.py` to give another chapter one.
 
 In every chapter, bold words in the reading sections that match a key term are clickable and open the term's definition in place. A key term can list other forms of the word as a third item, such as `["Zionism", "definition", ["Zionist"]]`, so those forms link too.
 
@@ -46,7 +47,7 @@ Chapter 8 onward is generated from Python content files, so new chapters match t
 1. Write `tools/chapters/chN_sections.py` (reading sections), `chN_tools.py` (page text, timeline, charts, sources, SAQs, written practice), and `chN_quiz.py` (quiz, topics, key terms). Copy the Chapter 8 files as a starting point.
 2. Run `python3 tools/build_chapter.py N`. It writes `chN.html` and `assets/chN-data.js`, adds the chapter to every page's chapter switcher, and adds a card and data file to the hub.
 
-The build refuses to finish if multiple-choice answers give themselves away by length: a right answer much longer than the wrong ones, the right answer being the longest choice more than 35% of the time, or right answers averaging much longer than wrong ones. Check any data file with `python3 tools/quizcheck.py assets/ch7-data.js`. Chapters 6 and 7 were written before the builder, so edit their HTML and data files directly.
+The build refuses to finish if multiple-choice answers give themselves away by length: a right answer much longer than the wrong ones, the right answer being the longest choice more than 35% of the time (or under 12%, which gives it away the other way), or right answers averaging much longer than wrong ones. Check any data file with `python3 tools/quizcheck.py assets/ch7-data.js`. Chapters 6 and 7 were written before the builder, so edit their HTML and data files directly.
 
 ## Practice tests
 

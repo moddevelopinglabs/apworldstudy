@@ -58,3 +58,5 @@ Printable practice tests copy the format of the class unit tests: 29 multiple ch
 1. Write `tools/chapters/chN_tests.py` with three versions (A, B, C) of different questions. Copy the Chapter 8 file as a starting point.
 2. Run `python3 tools/build_tests.py N`. It checks answer lengths, spreads the right answers evenly over a to d, and prints `practice/chN-test-{A,B,C}.pdf` and `-key.pdf` with headless Google Chrome.
 3. Run `python3 tools/build_chapter.py N` to add the "Practice tests" section to the chapter page.
+
+A version can have fewer short answers. Chapter 9's Version D has 3 (one easy, one moderate, one difficult), to match a test with that layout: give `sa(...)` a `dif=` and `blm=`, and the key and the chapter page's test card follow.

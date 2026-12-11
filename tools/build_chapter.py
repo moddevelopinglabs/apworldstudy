@@ -58,11 +58,15 @@ def build(num):
                       for m in [re.fullmatch(rf'ch{num}-test-([A-Z])\.pdf', f)] if m) if os.path.isdir(os.path.join(ROOT, 'practice')) else []
     tests_html = ''
     if versions:
-        cards = ''.join(f'''<div class="test-card"><p class="test-ver">Version {v}</p><p class="note">29 multiple choice, 7 short answer</p>
+        # question counts per version, from the tests file when there is one (a version may have fewer short answers)
+        try: tv = importlib.import_module(f'ch{num}_tests').VERSIONS
+        except ImportError: tv = {}
+        counts = lambda v: (len(tv[v]['mc']), len(tv[v]['sa'])) if v in tv else (29, 7)
+        cards = ''.join(f'''<div class="test-card"><p class="test-ver">Version {v}</p><p class="note">{counts(v)[0]} multiple choice, {counts(v)[1]} short answer</p>
       <div class="row"><a class="btn small" href="practice/ch{num}-test-{v}.pdf" target="_blank" rel="noopener">Test (PDF)</a><a class="btn ghost small" href="practice/ch{num}-test-{v}-key.pdf" target="_blank" rel="noopener">Answer key</a></div></div>''' for v in versions)
         tests_html = f'''<section class="block" id="tests">
   <h2>Practice tests</h2>
-  <p>Printable tests in the same format as the class unit tests: 29 multiple-choice questions (the last one about a textbook map) and 7 short-answer questions. Each version has different questions, so you can retake the test without remembering the answers. Take it timed, then grade it with the answer key, which gives the section of the reading each question comes from.</p>
+  <p>Printable tests in the same format as the class unit tests: 29 multiple-choice questions (the last one about a textbook map) and short-answer questions. Each version has different questions, so you can retake the test without remembering the answers. Take it timed, then grade it with the answer key, which gives the section of the reading each question comes from.</p>
   <div class="tests">{cards}</div>
 </section>
 

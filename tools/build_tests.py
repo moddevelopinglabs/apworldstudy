@@ -2,7 +2,7 @@
 
     python3 tools/build_tests.py 8
 
-reads tools/chapters/ch8_tests.py and writes, for each version (A, B, C):
+reads tools/chapters/ch8_tests.py and writes, for each version (A, B, C, ...):
     practice/ch8-test-A.pdf       the test
     practice/ch8-test-A-key.pdf   the answer key
 The PDFs are printed by headless Google Chrome from generated HTML.
@@ -10,7 +10,8 @@ The PDFs are printed by headless Google Chrome from generated HTML.
 Format (from the class's Chapter 5 and 6 tests): "Multiple Choice / Identify the
 choice that best completes the statement or answers the question.", 29 questions
 with choices a-d and an answer blank, #29 a textbook map question; then "Short
-Answer" questions 30-36. Every page has "Name:" and "ID: <version>". The key lists
+Answer" questions 30-36 (a version may have fewer, such as 3 at easy, moderate,
+and difficult levels). Every page has "Name:" and "ID: <version>". The key lists
 ANS / PTS / DIF / REF / OBJ / BLM for each question, and for short answers
 "Answer would ideally include:" with bullet points.
 """
@@ -89,9 +90,11 @@ def test_html(num, ver, mcs, sas):
     for i, it in enumerate(mcs, 1):
         lis = ''.join(f'<li><span>{L}.</span><span>{esc(c)}</span></li>' for L, c in zip(LETTERS, it['choices']))
         out.append(f'<div class="q"><span class="blank"></span><span class="num">{i}.</span><div>{esc(it["stem"])}<ol class="choices">{lis}</ol></div></div>')
-    out.append('<p class="sec sa-head">Short Answer</p><p class="instr">Answer each question in complete sentences, using specific evidence from the chapter.</p>')
+    head = '<p class="sec sa-head">Short Answer</p><p class="instr">Answer each question in complete sentences, using specific evidence from the chapter.</p>'
     for j, s in enumerate(sas, len(mcs) + 1):
-        out.append(f'<div class="sa"><span>{j}.</span><span>{esc(s["q"])}</span></div>')
+        q = f'<div class="sa"><span>{j}.</span><span>{esc(s["q"])}</span></div>'
+        # the heading stays on the same page as the first question
+        out.append(f'<div style="break-inside: avoid">{head}{q}</div>' if j == len(mcs) + 1 else q)
     return page(ver, ''.join(out))
 
 def key_html(num, ver, mcs, sas, mod):
@@ -109,9 +112,9 @@ def key_html(num, ver, mcs, sas, mod):
         head = '<p class="k-sec" style="margin-top:16pt">SHORT ANSWER</p>' if j == len(mcs) + 1 else ''
         out.append(f'''<div class="k">{head}<div class="row"><span>{j}.</span><span>ANS:</span></div>
 <div class="ideal">Answer would ideally include:</div><ul>{pts}</ul>
-<div class="ind meta"><span>PTS: 1</span><span>DIF: Moderate</span></div>
+<div class="ind meta"><span>PTS: 1</span><span>DIF: {s.get("dif", "Moderate")}</span></div>
 <div class="ind">REF: {esc(ref(s["sec"]))}</div>
-<div class="ind">OBJ: {esc(mod.SECTIONS[s["sec"]][1])} &nbsp; BLM: Bloom’s Level: Understanding</div></div>''')
+<div class="ind">OBJ: {esc(mod.SECTIONS[s["sec"]][1])} &nbsp; BLM: Bloom’s Level: {s.get("blm", "Understanding")}</div></div>''')
     return page(ver, ''.join(out), name=False)
 
 def to_pdf(html_text, out_path):
@@ -129,7 +132,7 @@ def build(num):
     stems = {}
     for ver, v in mod.VERSIONS.items():
         mcs, sas = v['mc'], v['sa']
-        assert len(mcs) == 29 and len(sas) == 7, (ver, len(mcs), len(sas))
+        assert len(mcs) == 29 and 1 <= len(sas) <= 7, (ver, len(mcs), len(sas))
         for it in mcs:
             assert it['sec'] in mod.SECTIONS, it['sec']
             assert it['ordered'] or len(it['wrong']) == 3, it['stem']

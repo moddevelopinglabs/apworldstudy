@@ -25,8 +25,8 @@ SECTIONS = {
 
 def mc(sec, dif, blm, stem, answer, wrong, ordered=None):
     return dict(sec=sec, dif=dif, blm=blm, stem=stem, answer=answer, wrong=wrong, ordered=ordered)
-def sa(sec, q, points):
-    return dict(sec=sec, q=q, points=points)
+def sa(sec, q, points, dif="Moderate", blm="Understanding"):
+    return dict(sec=sec, q=q, points=points, dif=dif, blm=blm)
 E, M, D = "Easy", "Moderate", "Difficult"
 R, U = "Remembering", "Understanding"
 
@@ -366,4 +366,90 @@ VERSIONS["C"] = dict(mc=[
    "Critics saw it as a new colonialism, as in the United Fruit Company's power in the \"banana republics.\"",
    "The United States intervened militarily in Cuba, Haiti, the Dominican Republic, Nicaragua, and Mexico to protect its business interests.",
  ]),
+])
+
+# ------------------------------------------------------------------ Version D
+# Matches a test with only three short answers: one easy, one moderate, one difficult.
+VERSIONS["D"] = dict(mc=[
+ mc("CTX", M, U, "Which of the following describes the \"culture of innovation\" that sustained the Industrial Revolution?",
+    "A belief that things could be endlessly improved", ["A belief that tradition should guide all invention", "A rule that only governments could fund new research", "A fear that machines would anger religious authorities"]),
+ mc("CTX", E, R, "Early signs of the technological creativity behind the Industrial Revolution appeared in eighteenth-century Britain in the production of",
+    "cotton textiles.", ["silk and porcelain.", "steel and chemicals.", "automobiles."]),
+ mc("CTX", M, U, "Which of the following describes how industrialization transformed agriculture?",
+    "Mechanical reapers, chemical fertilizers, and refrigeration", ["Terraced hillside fields, irrigation canals, and new windmills", "The return of most European farmland to forest", "A ban on the use of chemical fertilizers and pesticides"]),
+ mc("WHY", D, U, "Which of the following supports the view that the Industrial Revolution was not a purely European achievement?",
+    "Europe drew on resources and markets from around the world.", ["Europe's culture alone produced modern scientific thinking.", "Europe's many states never competed with one another.", "Europe had always been far richer than China or India."]),
+ mc("WHY", M, U, "Britain's island location aided its industrialization by",
+    "protecting it from invasions that disrupted the continent.", ["giving it the largest supplies of silver in all of Europe.", "cutting it off from trade with its colonies overseas.", "keeping out new scientific ideas from the European continent."]),
+ mc("BR", M, U, "Which of the following describes how industrialization changed where the British people lived?",
+    "Most people came to live in cities and towns.", ["Most people moved back to farms in the countryside.", "The population fell sharply for almost a century.", "Most people became independent farmers on their own land."]),
+ mc("ARI", M, U, "Which of the following describes the relationship between wealthy British businessmen and the aristocracy?",
+    "Many businessmen bought country houses and accepted titles.", ["Businessmen refused all social contact with the nobility.", "Aristocrats took over the leadership of most large factories.", "Businessmen led revolts to abolish all noble titles."]),
+ mc("MID", M, U, "Which of the following values was central to the culture of the British middle classes?",
+    "Thrift, hard work, and respectability", ["Leisure, honor, and noble birth", "Revolution, equality, and shared property", "Obedience to the Church and the king"]),
+ mc("MID", M, U, "For a British middle-class family, a wife who did not work for wages was",
+    "a sign of the family's status.", ["a cause of public shame.", "illegal under the Factory Acts.", "a sign that the family was poor."]),
+ mc("LAB", M, U, "Which of the following describes the \"gendered hierarchy of labor\" in British industry?",
+    "Women held low-skill, low-paid jobs and were kept out of unions.", ["Women supervised the men who worked in the textile mills and coal mines.", "Men and women were paid the same wages for the same work.", "Women ran the trade unions while men worked in factories."]),
+ mc("LAB", M, U, "How did childhood change in industrial Britain by the late nineteenth century?",
+    "Children were withdrawn from labor and sent to school.", ["Children were required by law to work in the factories.", "Children were sent to the colonies to work on farms.", "Children were trained as soldiers for the growing empire."]),
+ mc("PRO", M, U, "Marx and Engels argued that society was splitting into two hostile classes, the",
+    "bourgeoisie and the proletariat.", ["aristocrats and the serfs.", "Catholics and the Protestants.", "farmers and the city dwellers."]),
+ mc("PRO", M, U, "Which of the following describes the lives of British workers by the late nineteenth century?",
+    "Wages rose and cheaper imported food improved diets.", ["Wages fell as machines replaced nearly every worker.", "Workers lost the right to vote and to form unions.", "Food prices rose after Britain stopped all imports."]),
+ mc("PRO", D, U, "The German socialist Clara Zetkin argued that",
+    "women's equality was tied to the struggle for socialism.", ["women should stay out of politics and paid work.", "socialist parties should not admit women as members.", "middle-class feminists should lead the socialist party."]),
+ mc("LUD", M, R, "The Luddites took their name from",
+    "a mythical leader called Ned Ludd.", ["a factory owner named John Lud.", "a mill town in northern England.", "a new type of mechanical loom."]),
+ mc("MIG", M, U, "Which of the following was a push factor that led Europeans to emigrate in the nineteenth century?",
+    "Rapid population growth and rural poverty", ["Free land offered by European governments", "Laws that forced people to leave Europe", "The end of steamship travel to the Americas"]),
+ mc("MIG", M, U, "Which of the following describes European settlement in South Africa, Kenya, Rhodesia, and Algeria?",
+    "Settlers were minorities who created sharp racial divides.", ["Settlers quickly became the majority and replaced natives.", "Settlers mixed freely with natives and erased racial lines.", "Settlers stayed only briefly before returning to Europe."]),
+ mc("VAR", M, U, "Which of the following varied most among the industrializing countries?",
+    "The role of the state and the strength of socialism", ["Whether factories used machines or only hand tools", "Whether cities grew larger or shrank in size", "Whether the middle class grew or disappeared"]),
+ mc("US", E, R, "American industrialization began in the textile factories of New England during the",
+    "1820s.", [], ordered=["1720s.", "1820s.", "1880s.", "1920s."]),
+ mc("US", M, U, "Which of the following describes the role of foreign investment in American industrialization?",
+    "European capital helped finance an independent Industrial Revolution.", ["Foreign investors were banned from buying American companies.", "Foreign capital made the U.S. economically dependent on European lenders.", "Asian investors financed most American railroads and mills."]),
+ mc("US", M, U, "Henry Ford's goal in producing the Model T was to",
+    "make the automobile affordable for ordinary people.", ["sell expensive cars only to the wealthiest Americans.", "build military vehicles for the federal government.", "compete with the railroads for carrying freight."]),
+ mc("US", M, U, "When railroad workers struck against a wage cut in 1877, state and federal governments",
+    "sent militias and federal troops to put down the strike.", ["raised the wages of all railroad workers in the country.", "took ownership of the eastern railroads from their owners.", "banned the use of child labor on the nation's railroads."]),
+ mc("RU", M, U, "Which of the following describes Russia's factories compared to those of Western Europe?",
+    "They were far larger and concentrated in a few cities.", ["They were smaller and scattered across the countryside.", "They were owned and run by peasant village communes.", "They were located mainly in Siberia and Central Asia."]),
+ mc("RU", M, U, "Which of the following helped Russian factory workers develop a radical class consciousness?",
+    "Harsh conditions and no legal outlet for grievances", ["High wages and the right to elect a parliament", "Legal unions that bargained with factory owners", "The influence of the Progressive movement in America"]),
+ mc("RU", E, R, "The illegal Russian Social Democratic Labor Party was founded in the",
+    "1890s.", [], ordered=["1820s.", "1860s.", "1890s.", "1920s."]),
+ mc("LAA", M, U, "Which of the following was a result of the long wars for independence in Spanish America?",
+    "The region split into many separate countries.", ["Spain kept control of most of South America.", "The region united into one large federation.", "Native peoples took power across the region."]),
+ mc("LAB2", M, U, "Which of the following helps explain the rapid growth of Latin America's population between the mid-nineteenth and early twentieth centuries?",
+    "Public health measures brought down death rates.", ["Governments banned all emigration to Europe.", "Long wars ended and soldiers returned to farms.", "Factory jobs drew millions of migrants from Asia."]),
+ mc("LAB2", M, U, "Which of the following groups benefited most from Latin America's export boom?",
+    "Landowners and urban middle-class professionals", ["Peasants who farmed communal village lands", "Women and children working on haciendas", "Italian farmworkers who settled in Argentina"]),
+ mc("US", E, U, "Map 9.3 in the textbook shows that by 1900 American manufacturing was concentrated in the",
+    "Northeast and Midwest.", ["South and Southwest.", "Pacific Northwest.", "Great Plains and the Rockies."]),
+], sa=[
+ sa("CTX", "Describe the main technologies of the Industrial Revolution.", [
+   "Innovations in eighteenth-century Britain transformed cotton textile production.",
+   "The great breakthrough was the coal-fired steam engine, which could drive machines, locomotives, and oceangoing ships.",
+   "Industrialization spread to iron and steel, railroads and steamships, food processing, and construction.",
+   "A second Industrial Revolution later focused on chemicals, electricity, precision machinery, the telegraph and telephone, rubber, and printing.",
+   "Mechanical reapers, chemical fertilizers, pesticides, and refrigeration transformed agriculture, all sustained by a \"culture of innovation.\"",
+ ], dif=E, blm=R),
+ sa("LAB2", "How did Latin American society change during the export boom, and who benefited from it?", [
+   "Public health measures brought down death rates, and the population more than doubled.",
+   "Cities modernized rapidly; Buenos Aires billed itself as the \"Paris of South America.\"",
+   "Governments recruited European immigrants, mostly from Spain and Italy, to increase their \"white\" populations.",
+   "Landowners and a small urban middle class prospered, but they were a small share of the population.",
+   "Urban workers formed mutual aid societies and unions, but governments harshly repressed strikes, as at Cananea in Mexico.",
+   "Most rural people lost land and became dependent laborers on haciendas, which helped spark the Mexican Revolution.",
+ ], dif=M, blm=U),
+ sa("VAR", "To what extent did Karl Marx's predictions about industrial society come true in Britain, the United States, and Russia?", [
+   "Marx predicted that conflict between the bourgeoisie and the proletariat would grow until workers overthrew capitalism in a revolution.",
+   "In Britain, a large middle class formed, wages and living conditions improved, workers gained the vote, and the Labour Party sought socialism peacefully.",
+   "In the United States, ethnic and racial divisions, higher living standards, and conservative unions kept socialism weak; reform came through Populists and Progressives.",
+   "In Russia, an autocratic state, harsh factory conditions, and no legal outlets made workers radical; Marxists formed an illegal party, and revolutions followed in 1905 and 1917.",
+   "Revolution came not in the most industrialized countries, as Marx expected, but in Russia, where industrial capitalism was newest and the state most repressive.",
+ ], dif=D, blm=U),
 ])

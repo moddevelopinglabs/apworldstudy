@@ -488,27 +488,43 @@ function initReader(ch){
     return (el._words = words);
   }
   // group word spans into sentences: spoken text, where each word starts in it, and timing weights
+  // A (parenthetical aside) becomes its own piece, read the way a person would: a little lower, quicker, and softer.
+  const OPENS = /^["'“‘]?\(/, CLOSES = /\)["'”’]?[.,;:!?]*$/;
   function sentencesOf(words, closeWithPeriod){
     const out = []; let cur = [];
-    const flush = () => {
+    // aside: this piece is a parenthetical; final: the element ends here; next: what follows ('aside' or null)
+    const flush = (aside, final, nextAside) => {
       if (!cur.length) return;
       let text = '', starts = [], weights = [];
       cur.forEach((w, i) => {
         let s = speakForm(w.textContent);
-        if (closeWithPeriod && i === cur.length - 1 && !ENDS.test(s)) s += '.';
-        starts.push(text.length); text += s + ' ';
+        if (aside) s = s.replace(/[()]/g, '');
+        const last = i === cur.length - 1;
+        if (last && closeWithPeriod && final && !ENDS.test(s)) s += '.';
+        // a piece cut off mid-sentence by an aside ends in a comma, so the voice keeps a continuing tone
+        else if (last && !final && (aside || nextAside) && !/[.,;:!?"'”’]$/.test(s)) s += ',';
+        // punctuation split off a bold word ("<b>charcoal</b>,") joins it, so it isn't read as "charcoal ,"
+        if (text && /^[,.;:!?)\]"'”’]+$/.test(s)) text = text.slice(0, -1);
+        starts.push(text.length); if (s) text += s + ' ';
         weights.push(s.replace(/[^\w]/g, '').length + 2 + (/[,;:]$/.test(s) ? 4 : 0) + (ENDS.test(s) ? 6 : 0));
       });
-      out.push({words: cur, text: text.trim(), starts, weights});
+      out.push({words: cur, text: text.trim(), starts, weights, aside: !!aside});
       cur = [];
     };
-    let len = 0;
-    words.forEach(w => {
-      cur.push(w); const t = w.textContent; len += t.length + 1;
+    let len = 0, inAside = false;
+    words.forEach((w, n) => {
+      const t = w.textContent, final = n === words.length - 1;
+      if (!inAside && OPENS.test(t)) { flush(false, false, true); len = 0; inAside = true; }
+      cur.push(w); len += t.length + 1;
+      if (inAside) {
+        if (CLOSES.test(t)) { flush(true, final); len = 0; inAside = false; }
+        else if (len > 220 && ENDS.test(t) && !ABBR.test(t)) { flush(true, final); len = 0; } // a very long aside: still split it
+        return;
+      }
       // end at a sentence's end, or at a comma once a piece is long: shorter pieces let the AI voice start sooner
-      if ((ENDS.test(t) && !ABBR.test(t) && !/^\(?r\.$/.test(t)) || (len > 110 && /[,;:]$/.test(t))) { flush(); len = 0; }
+      if ((ENDS.test(t) && !ABBR.test(t) && !/^\(?r\.$/.test(t)) || (len > 110 && /[,;:]$/.test(t))) { flush(false, final); len = 0; }
     });
-    flush();
+    flush(inAside, true);
     return out;
   }
   // what a section reads: its title, its paragraphs, then its key points
@@ -540,7 +556,8 @@ function initReader(ch){
       const token = ++this.token;
       const base = sent.starts[from] || 0;
       const u = new SpeechSynthesisUtterance(sent.text.slice(base));
-      u.rate = Number(rate.value) || 1;
+      u.rate = (Number(rate.value) || 1) * (sent.aside ? 1.08 : 1);
+      if (sent.aside) { u.pitch = 0.8; u.volume = 0.8; }
       const v = deviceVoices.find(x => x.name === store.get('apw.tts.voice', '')); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
       let gotBoundary = false, timer = null, t0 = 0;
       const at = ci => { let i = from; while (i + 1 < sent.starts.length && sent.starts[i + 1] <= ci) i++; return i; };
@@ -567,6 +584,8 @@ function initReader(ch){
 
   /* ---- natural AI voice ---- */
   const KOKORO_VOICES = [['af_heart','Heart','US'],['af_bella','Bella','US'],['af_nicole','Nicole','US'],['af_sarah','Sarah','US'],['af_sky','Sky','US'],['af_nova','Nova','US'],['af_river','River','US'],['af_jessica','Jessica','US'],['am_michael','Michael','US'],['am_adam','Adam','US'],['am_eric','Eric','US'],['am_liam','Liam','US'],['am_onyx','Onyx','US'],['am_puck','Puck','US'],['am_fenrir','Fenrir','US'],['bf_emma','Emma','UK'],['bf_isabella','Isabella','UK'],['bf_alice','Alice','UK'],['bf_lily','Lily','UK'],['bm_george','George','UK'],['bm_fable','Fable','UK'],['bm_lewis','Lewis','UK'],['bm_daniel','Daniel','UK']];
+  // asides: generated 12% faster, then played 8% slower, which lowers the pitch about a semitone at near-normal pace
+  const ASIDE_SPEED = 1.12, ASIDE_PLAYBACK = 0.92;
   const natural = {
     worker: null, ready: false, loading: null, ctx: null, src: null, seq: 0, cache: new Map(), pending: new Map(), raf: 0, error: null,
     progress: new Map(), onProgress: null,
@@ -608,8 +627,9 @@ function initReader(ch){
       return started;
     },
     bytes(){ let l = 0, t = 0; this.progress.forEach(([a, b]) => { l += a; t += b; }); return [l, t]; },
-    gen(text){
-      const voice = store.get('apw.tts.kvoice', 'af_heart'), speed = Number(rate.value) || 1, key = voice + '|' + speed + '|' + text;
+    gen(sent){
+      const text = sent.text, voice = store.get('apw.tts.kvoice', 'af_heart');
+      const speed = (Number(rate.value) || 1) * (sent.aside ? ASIDE_SPEED : 1), key = voice + '|' + speed + '|' + text;
       if (!this.cache.has(key)) {
         const id = ++this.seq;
         const p = new Promise((ok, fail) => this.pending.set(id, {ok, fail}));
@@ -619,21 +639,25 @@ function initReader(ch){
       }
       return this.cache.get(key);
     },
-    prefetch(sent){ if (this.ready && sent && sent.text) this.gen(sent.text); },
+    prefetch(sent){ if (this.ready && sent && sent.text) this.gen(sent); },
     speak(sent, from, cb){
       const token = ++this.seq; this.cur = token; this.paused = false;
       cancelAnimationFrame(this.raf);
       status('Generating…');
-      this.gen(sent.text).then(({pcm, sr}) => {
+      this.gen(sent).then(({pcm, sr}) => {
         if (this.cur !== token) return;
         status('');
         this.ensureCtx();
         const buf = this.ctx.createBuffer(1, pcm.length, sr); buf.copyToChannel(pcm, 0);
-        const src = this.ctx.createBufferSource(); src.buffer = buf; src.connect(this.ctx.destination);
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const pr = sent.aside ? ASIDE_PLAYBACK : 1;
+        src.playbackRate.value = pr;
+        if (sent.aside) { const g = this.ctx.createGain(); g.gain.value = 0.8; src.connect(g); g.connect(this.ctx.destination); }
+        else src.connect(this.ctx.destination);
         this.src = src;
         const total = sent.weights.reduce((a, b) => a + b, 0) || 1, cum = [];
         sent.weights.reduce((a, w, i) => (cum[i] = a + w, a + w), 0);
-        const t0 = this.ctx.currentTime, dur = buf.duration * 0.97; // a little silence trails the audio
+        const t0 = this.ctx.currentTime, dur = buf.duration / pr * 0.97; // a little silence trails the audio
         const tick = () => {
           if (this.cur !== token) return;
           const f = Math.min(1, (this.ctx.currentTime - t0) / dur) * total;

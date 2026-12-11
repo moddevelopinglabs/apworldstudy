@@ -24,6 +24,8 @@ Every reading section also has a Listen button that reads it aloud, highlighting
 
 A player bar handles pause, previous and next section, stop, speed, voice type, and voice, and continues into the next section. Choices are remembered in the browser.
 
+Parenthetical asides (like this) are read the way a person reads them: as their own piece, a little lower, quicker, and softer. The device voice uses its pitch, rate, and volume settings. Kokoro has no pitch setting, so the aside is generated 12% faster and played 8% slower, which lowers the pitch about a semitone at nearly normal pace, and is played at 80% volume.
+
 `vercel.json` sends the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers so the page is cross-origin isolated, which lets the processor version use several threads (about 1.8 times faster). Anything loaded from another site must allow cross-origin requests (jsDelivr and Hugging Face do).
 
 ## Files
